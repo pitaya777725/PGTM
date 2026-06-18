@@ -29,16 +29,21 @@ import pandas as pd
 from pathlib import Path
 
 
-# Model sees expert CoT in user turn, then must generate its OWN assistant-turn solution.
-# The hint is in the user message so the model cannot simply copy it as the assistant response.
+# Hint prompt uses pure ICL (in-context learning) format:
+#   1. Show the problem + expert solution as a worked example
+#   2. Repeat the problem with the standard math-eval suffix
+#   3. Model continues by generating its own solution in the same style
+#
+# Why ICL instead of instruction-following format:
+#   - Base model doesn't understand chat roles / instructions like
+#     "Solve the following..." or "A reference solution is provided..."
+#   - These instruction strings get echoed verbatim as the response
+#   - ICL format (Q → A → Q →) is natural for base models; they extend the pattern
+#   - Stage 1 model (Expert SFT) also handles ICL well and won't echo
 SELFDISTILL_HINT_USER_TEMPLATE = (
-    "Solve the following math problem. "
-    "A reference solution is provided to help you understand the approach.\n\n"
-    "Problem: {question}\n\n"
-    "Reference:\n{expert_cot}\n\n"
-    "Now write your own step-by-step solution to the same problem "
-    "and output the final answer within \\boxed{{}}.\n\n"
-    "{question}"
+    "{question}\n\n"
+    "{expert_cot}\n\n"
+    "{question} Let's think step by step and output the final answer within \\boxed{{}}."  
 )
 
 MATH_USER_TEMPLATE = (

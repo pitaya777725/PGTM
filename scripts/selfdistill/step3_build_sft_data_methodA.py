@@ -103,12 +103,61 @@ def is_code_response(text: str) -> bool:
     )
 
 
-def get_correct_responses(item: dict, no_code: bool = True) -> list[str]:
-    """Return list of correct, non-code responses for an item."""
+def count_steps(text: str) -> int:
+    """Rough step count: number of non-trivial lines.
+    Used as a proxy for reasoning chain length (more = richer solution).
+    Echo responses are excluded before this is called, so long echoes won't be selected."""
+    lines = [l.strip() for l in text.split("\n") if l.strip()]
+    return sum(1 for l in lines if len(l) > 10)
+
+
+# Markers that indicate the model echoed the OLD instruction-style user message.
+# Applies when step1 used SELFDISTILL_HINT_USER_TEMPLATE with instruction wrapper text.
+_ECHO_MARKERS = (
+    "Solve the following math problem",
+    "A reference solution is provided",
+)
+
+
+def is_echo_response(text: str, expert_cot: str = "") -> bool:
+    """Return True if the response echoes the prompt rather than generating a solution.
+
+    Handles two echo patterns:
+
+    1. Instruction-echo (old template): model copies the instruction wrapper text
+       e.g. starts with "Solve the following math problem. A reference solution..."
+       Detected by _ECHO_MARKERS in the first 120 chars.
+
+    2. ICL-repetition (new ICL template): model copies the expert CoT verbatim
+       e.g. the new template is just "{question}\\n{expert_cot}\\n{question}..."
+       so the model might just repeat {expert_cot} instead of generating its own.
+       Detected by checking if the response starts with >=60 chars of the expert CoT.
+
+    Both are invalid SFT targets: even if the boxed answer is correct, the model
+    learned to copy rather than reason independently.
+    """
+    head = text.strip()[:120]
+    # Pattern 1: instruction markers
+    if any(marker in head for marker in _ECHO_MARKERS):
+        return True
+    # Pattern 2: expert CoT repetition (only when expert_cot provided)
+    if expert_cot:
+        cot_prefix = expert_cot.strip()[:60]
+        if len(cot_prefix) >= 40 and cot_prefix in head:
+            return True
+    return False
+
+
+def get_correct_responses(item: dict, no_code: bool = True,
+                          no_echo: bool = True) -> list[str]:
+    """Return list of correct, non-code, non-echo responses for an item."""
     resps = item.get("responses") or [item.get("response", "")]
     gt = item.get("ground_truth", "")
+    expert_cot = item.get("expert_cot", "")  # used for ICL-repetition detection
     correct = []
     for resp in resps:
+        if no_echo and is_echo_response(resp, expert_cot=expert_cot):
+            continue
         if no_code and is_code_response(resp):
             continue
         pred = extract_boxed(resp)
@@ -137,12 +186,19 @@ def process_split(
     stage_b_items: list[dict],
     rng: random.Random,
     no_code: bool = True,
+    min_step_ratio: float = 0.0,
 ) -> tuple[list[dict], list[dict], dict]:
     """
     Apply two-stage filter:
       - Stage A must have ≥1 correct response (quality gate, same as R5)
       - Stage B must have ≥1 correct response (reproducibility gate, new in Method A)
-    For passing questions, use Stage A's best answer as SFT target.
+    For passing questions, use Stage A's LONGEST correct answer as SFT target
+    (longer = more reasoning steps = higher quality, avoids "lazy correct" selection).
+
+    Args:
+        min_step_ratio: If > 0, discard SD solutions with step count < this fraction
+            of expert CoT step count. E.g. 0.7 means SD must have ≥70% of expert's steps.
+            Default 0.0 (disabled) to preserve backward compatibility.
     """
     stage_b_idx_ok = set()
     stage_b_by_idx = {}
@@ -155,6 +211,7 @@ def process_split(
     stats = {
         "stage_a_total": len(stage_a_items),
         "stage_a_no_correct": 0,
+        "stage_a_echo_filtered": 0,
         "stage_b_fail": 0,
         "kept": 0,
         "stage_a_correct_responses": 0,
@@ -180,10 +237,15 @@ def process_split(
 
         resps_a = item.get("responses") or [item.get("response", "")]
         stats["stage_a_total_responses"] += len(resps_a)
-        correct_a = get_correct_responses(item, no_code=no_code)
-        stats["stage_a_correct_responses"] += len(correct_a)
+        # First check without echo filter to count total correct
+        correct_a_raw = get_correct_responses(item, no_code=no_code, no_echo=False)
+        stats["stage_a_correct_responses"] += len(correct_a_raw)
+        # Then apply echo filter
+        correct_a = get_correct_responses(item, no_code=no_code, no_echo=True)
 
         if not correct_a:
+            if correct_a_raw:
+                stats["stage_a_echo_filtered"] = stats.get("stage_a_echo_filtered", 0) + 1
             stats["stage_a_no_correct"] += 1
             continue
 
@@ -191,10 +253,23 @@ def process_split(
             stats["stage_b_fail"] += 1
             continue
 
-        chosen = rng.choice(correct_a)
+        expert_cot = item.get("expert_cot", "")
+
+        # Step-level quality filter: discard solutions shorter than min_step_ratio * expert steps
+        if min_step_ratio > 0 and expert_cot:
+            expert_steps = count_steps(expert_cot)
+            correct_a = [
+                r for r in correct_a
+                if count_steps(r) >= min_step_ratio * max(1, expert_steps)
+            ]
+            if not correct_a:
+                stats["step_filter_fail"] = stats.get("step_filter_fail", 0) + 1
+                continue
+
+        # Select LONGEST correct response (proxy for richest reasoning chain)
+        chosen = max(correct_a, key=lambda r: count_steps(r))
         sd_rows.append(build_verl_row(question, chosen, gt, source))
 
-        expert_cot = item.get("expert_cot", "")
         if expert_cot:
             expert_rows.append(build_verl_row(question, expert_cot, gt, source))
 
@@ -215,6 +290,18 @@ def main():
                         help="Suffix for model-specific response files, e.g. '7b'. "
                              "If set, reads selfdistill_hint_7b_responses_rs_*.jsonl and "
                              "writes method_a_7b_sd_sft_*.parquet etc.")
+    parser.add_argument("--min_step_ratio", type=float, default=0.0,
+                        help="Step-level quality filter: discard SD solutions with "
+                             "step count < this ratio of expert CoT step count. "
+                             "E.g. 0.7 means SD must have >=70%% of expert steps. "
+                             "Default 0.0 (disabled, backward compatible). "
+                             "Recommended: 0.6-0.7 to filter 'lazy correct' solutions.")
+    parser.add_argument("--stage_b_prefix", type=str, default=None,
+                        help="Override Stage B response file prefix (without split/extension). "
+                             "Default: selfdistill_nohint{model_suffix}_responses_rs. "
+                             "Use for two-stage distillation where Stage B is re-inferred "
+                             "with a stronger model, e.g. 'selfdistill_nohint_s1_responses_rs'. "
+                             "Stage A prefix is always selfdistill_hint{model_suffix}_responses_rs.")
     args = parser.parse_args()
 
     data_dir = Path(args.data_dir)
@@ -224,7 +311,10 @@ def main():
     all_stats = {}
     for split in args.splits:
         stage_a_path = data_dir / f"selfdistill_hint{sfx}_responses_rs_{split}.jsonl"
-        stage_b_path = data_dir / f"selfdistill_nohint{sfx}_responses_rs_{split}.jsonl"
+        if args.stage_b_prefix:
+            stage_b_path = data_dir / f"{args.stage_b_prefix}_{split}.jsonl"
+        else:
+            stage_b_path = data_dir / f"selfdistill_nohint{sfx}_responses_rs_{split}.jsonl"
 
         if not stage_a_path.exists():
             print(f"[WARN] Stage A file not found: {stage_a_path}, skipping.")
@@ -242,7 +332,8 @@ def main():
         print(f"  Stage B: {len(stage_b)} questions")
 
         sd_rows, expert_rows, stats = process_split(stage_a, stage_b, rng,
-                                                     no_code=args.no_code)
+                                                     no_code=args.no_code,
+                                                     min_step_ratio=args.min_step_ratio)
         all_stats[split] = stats
 
         total = stats["stage_a_total"]
@@ -258,8 +349,12 @@ def main():
         print(f"  Stage B  (no-hint):      {b_cr}/{b_tr} correct ({100*b_cr/max(1,b_tr):.1f}%)")
         print(f"\n  Filter breakdown (questions):")
         print(f"    Total input:            {total}")
-        print(f"    Stage A no-correct:   - {a_no_correct}")
+        echo_filtered = stats.get("stage_a_echo_filtered", 0)
+        print(f"    Stage A no-correct:   - {a_no_correct}  (incl. {echo_filtered} echo-only)")
         print(f"    Stage B gate fail:    - {b_fail}  (hint-dependent, excluded)")
+        step_fail = stats.get("step_filter_fail", 0)
+        if step_fail > 0:
+            print(f"    Step filter fail:     - {step_fail}  (SD steps < {args.min_step_ratio:.0%} of expert)")
         print(f"    Kept (Method A SFT):  = {kept} ({100*kept/max(1,total):.1f}%)")
 
         sd_path = data_dir / f"method_a{sfx}_sd_sft_{split}.parquet"

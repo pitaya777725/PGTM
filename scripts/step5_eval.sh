@@ -11,6 +11,7 @@ export CUDA_VISIBLE_DEVICES=${CUDA_VISIBLE_DEVICES:-0}
 # Arguments
 # ========================================
 MODEL_PATH=${1:-"$PROJECT_DIR/checkpoints/z_guided_sft_learnable"}
+MODEL_PATH=$(realpath "$MODEL_PATH")
 OUTPUT_NAME=${2:-"z_guided_sft"}
 PROMPT_TYPE=${3:-"qwen-boxed"}
 N_SAMPLING=${4:-1}
