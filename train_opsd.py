@@ -439,7 +439,7 @@ def generate_completions(model, student_prompts, student_attn_mask,
     return comp_ids
 
 
-from ecsd.pgtm_utils import pgtm_loss
+from ecsd.pgtm_v2 import pgtm_loss_v2, antisigned_loss
 
 
 def opsd_training_step(model, batch, args, tokenizer, accelerator):
@@ -512,7 +512,31 @@ def opsd_training_step(model, batch, args, tokenizer, accelerator):
     # ── Phase 5: Loss computation ───────────────────────────────────────────
     comp_labels = labels[:, s_prompt.shape[1]:]   # (B, comp_len)
     
-    if getattr(args, 'use_pgtm', False):
+    # PGTM v2 (Enhanced)
+    if getattr(args, 'pgtm_v2', False):
+        loss, _, _ = pgtm_loss_v2(
+            student_logits=s_logits,
+            teacher_hint_logits=t_logits,
+            teacher_blind_logits=b_logits,
+            labels=comp_labels,
+            gap_metric=getattr(args, 'pgtm_gap_metric', 'abs_kl'),
+            weight_mode=getattr(args, 'pgtm_weight_mode', 'exp_saturate'),
+            tau=getattr(args, 'pgtm_tau', 1.0),
+            token_clip=args.jsd_token_clip,
+            loss_type=getattr(args, 'pgtm_loss_type', 'pgtm'),
+            pgtm_weight=1.0,
+            jsd_weight=getattr(args, 'pgtm_weight_jsd', 0.0),
+        )
+    elif getattr(args, 'use_antisigned', False):
+        loss = antisigned_loss(
+            student_logits=s_logits,
+            teacher_hint_logits=t_logits,
+            teacher_blind_logits=b_logits,
+            labels=comp_labels,
+            token_clip=args.jsd_token_clip,
+        )
+    elif getattr(args, 'use_pgtm', False):
+
         loss = pgtm_loss(
             student_logits=s_logits,
             teacher_hint_logits=t_logits,
@@ -587,6 +611,13 @@ def parse_args():
                    choices=['linear', 'exp_saturate', 'rank'],
                    help="Weight mapping function for PGTM gaps")
 
+    # PGTM v2 (Enhanced options)
+    p.add_argument("--pgtm_v2", action="store_true", help="Enable enhanced PGTM v2")
+    p.add_argument("--pgtm_gap_metric", type=str, default="abs_kl", choices=["abs_kl","kl_div","js_div","maxprob_shift"], help="Gap metric")
+    p.add_argument("--pgtm_weight_mode", type=str, default="exp_saturate", choices=["linear","exp_saturate","sigmoid","topk","rank","norm"], help="Weight function")
+    p.add_argument("--pgtm_loss_type", type=str, default="pgtm", choices=["pgtm","jsd","combined"], help="Loss type")
+    p.add_argument("--pgtm_weight_jsd", type=float, default=0.0, help="JSD coeff for combined loss")
+    p.add_argument("--use_antisigned", action="store_true", help="Use AntiSD signed baseline")
     # Logging / saving
     p.add_argument("--save_steps", type=int, default=50)
     p.add_argument("--logging_steps", type=int, default=5)
