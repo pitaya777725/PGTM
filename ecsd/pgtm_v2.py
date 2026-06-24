@@ -129,16 +129,22 @@ def pgtm_loss_v2(
     gaps_out, weights_out = None, None
     
     if loss_type in ("pgtm", "combined"):
-        target = student_logits.argmax(dim=-1)
+        target = labels.clamp(min=0)  # use completion tokens, not student argmax
         gaps = compute_token_gap(target, teacher_hint_logits, teacher_blind_logits, metric=gap_metric)
         weights = map_weights(gaps, tau=tau, mode=weight_mode)
         gaps_out, weights_out = gaps, weights
         
-        lp_stu = _log_prob_at_tokens(student_logits, target)
-        lp_hint = _log_prob_at_tokens(teacher_hint_logits, target)
-        adv = (lp_hint - lp_stu).detach()
+        # Weighted JSD: distill student toward teacher_hint,
+        # weighted by per-token privilege gap (high gap = focus more)
+        s_log = F.log_softmax(student_logits, dim=-1)
+        t_log = F.log_softmax(teacher_hint_logits, dim=-1)
+        b = torch.tensor(0.5, dtype=s_log.dtype, device=s_log.device)
+        mix = torch.logaddexp(s_log + torch.log1p(-b), t_log + torch.log(b))
+        kl_t = F.kl_div(mix, t_log, reduction="none", log_target=True).sum(-1)
+        kl_s = F.kl_div(mix, s_log, reduction="none", log_target=True).sum(-1)
+        jsd = 0.5 * kl_t + 0.5 * kl_s
         
-        pgtm_l = -(weights * adv * lp_stu)
+        pgtm_l = weights * jsd
         if token_clip is not None:
             pgtm_l = pgtm_l.clamp(max=token_clip)
         total_loss += pgtm_weight * (pgtm_l[mask].sum() / n_tokens)
@@ -168,7 +174,7 @@ def antisigned_loss(
     """
     AntiSD-style loss: signed gap * KL divergence.
     """
-    target = student_logits.argmax(dim=-1)
+    target = labels.clamp(min=0)  # use completion tokens
     lp_hint = _log_prob_at_tokens(teacher_hint_logits, target)
     lp_blind = _log_prob_at_tokens(teacher_blind_logits, target)
     signed_gap = lp_hint - lp_blind
