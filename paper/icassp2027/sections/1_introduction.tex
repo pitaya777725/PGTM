@@ -1,0 +1,57 @@
+\section{INTRODUCTION}
+\label{sec:intro}
+
+Knowledge distillation usually transfers a teacher distribution to a student
+uniformly across a sequence \cite{hinton2015distilling}. On-policy distillation
+instead aligns a student with a teacher on the student's own trajectories,
+reducing the mismatch between fixed training traces and inference behavior. In
+on-policy self-distillation (OPSD), one model supplies this teacher signal by
+conditioning on privileged information, such as a verified solution, while the
+student only sees the problem \cite{zhao2026sdr}. Standard OPSD is dense: every
+valid completion token receives the same loss coefficient. This is a coarse
+assumption for long reasoning traces, which mix algebraic decisions and
+answer-bearing tokens with connectives and formatting artifacts.
+
+We ask a narrower question: \emph{where within an on-policy trajectory should
+privileged supervision be strongest?} Existing methods filter low-quality
+trajectories, route supervision to selected spans, or reverse a privileged
+signal \cite{li2026fire,shen2026antisd,shen2026purified}. In contrast, we use
+the paired difference between a privileged and a blind teacher at each emitted
+token as a continuous allocation signal. A large difference means that the
+privileged context changed the teacher's assessment of that token; it does not
+by itself prove that the token is a reasoning step.
+
+Figure~\ref{fig:overview} summarizes Privileged-Gap Token Weighting (PGTM).
+Under a matched four-seed, 200-step protocol, PGTM improves mean macro accuracy
+by 3.90 points over dense OPSD.  Longer runs qualify this result: selective
+weights are useful early, but fixed selectivity is not a universal end-state.
+Our contributions are: (i) a paired privileged--blind token weighting rule for
+OPSD; (ii) four-seed matched evidence and controls that expose the role of loss
+scale; and (iii) analyses that bound the interpretation of the privileged gap
+and motivate a selective-to-dense schedule.
+
+\section{RELATED WORK}
+\label{sec:related}
+\textbf{Selective distillation.} Trajectory filtering and soft token
+reweighting improve the granularity of on-policy distillation \cite{li2026fire},
+while PACED prioritizes examples at the frontier of student competence
+\cite{xu2026paced}. PGTM is complementary: it does not choose complete
+examples or require an external token annotation; it reallocates loss within a
+student-generated completion using the effect of privileged context.
+
+\textbf{Interpreting privileged signals.} Privileged context can carry useful
+reasoning information, but it can also induce reference-specific shortcuts.
+AntiSD treats the signed shift as a signal to reverse \cite{shen2026antisd};
+Purified OPSD explicitly separates a reference-only component
+\cite{shen2026purified}. We retain the privileged teacher direction and use an
+unsigned target-token gap only as an importance score. Our token analysis tests
+this conservative interpretation directly.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.98\linewidth]{pgtm_method_framework_v2.png}
+  \caption{PGTM compares privileged and blind predictions on the same student
+  rollout, then uses their target-token gap to weight privileged-teacher JSD.
+  Privileged context is used only to construct the training signal.}
+  \label{fig:overview}
+\end{figure}

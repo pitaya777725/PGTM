@@ -1,0 +1,737 @@
+{
+  "states": [
+    "correct",
+    "parsed_wrong",
+    "unparseable"
+  ],
+  "seeds": [
+    43,
+    44,
+    45
+  ],
+  "n_pairs": 31407,
+  "pooled_matrix": [
+    [
+      8652,
+      650,
+      417
+    ],
+    [
+      686,
+      6662,
+      446
+    ],
+    [
+      2055,
+      1859,
+      9980
+    ]
+  ],
+  "macro_transition_percentages": [
+    [
+      20.836976294177997,
+      1.8849168485725376,
+      1.1404581194855243
+    ],
+    [
+      1.9807990916006477,
+      22.06363402803309,
+      1.7959570860114136
+    ],
+    [
+      5.649847430008469,
+      6.653498265112131,
+      37.99391283699819
+    ]
+  ],
+  "strict_macro_delta_pp": 4.605271553551055,
+  "original_macro_delta_pp": 4.644444444444445,
+  "extraction_transition_net_pp": 4.509389310522945,
+  "parsed_correctness_transition_net_pp": 0.0958822430281101,
+  "per_seed_benchmark": [
+    {
+      "seed": 43,
+      "benchmark": "gsm8k",
+      "n": 1319,
+      "matrix": [
+        [
+          370,
+          28,
+          43
+        ],
+        [
+          19,
+          108,
+          18
+        ],
+        [
+          134,
+          61,
+          538
+        ]
+      ],
+      "strict_delta_pp": 6.21683093252464,
+      "extraction_transition_net_pp": 6.899166034874905,
+      "parsed_correctness_transition_net_pp": -0.6823351023502654,
+      "original_metric_delta_pp": 6.300000000000004
+    },
+    {
+      "seed": 43,
+      "benchmark": "math",
+      "n": 5000,
+      "matrix": [
+        [
+          1691,
+          164,
+          76
+        ],
+        [
+          149,
+          890,
+          56
+        ],
+        [
+          402,
+          276,
+          1296
+        ]
+      ],
+      "strict_delta_pp": 6.22,
+      "extraction_transition_net_pp": 6.52,
+      "parsed_correctness_transition_net_pp": -0.3,
+      "original_metric_delta_pp": 6.199999999999996
+    },
+    {
+      "seed": 43,
+      "benchmark": "minerva_math",
+      "n": 272,
+      "matrix": [
+        [
+          18,
+          3,
+          0
+        ],
+        [
+          3,
+          45,
+          12
+        ],
+        [
+          9,
+          20,
+          162
+        ]
+      ],
+      "strict_delta_pp": 3.3088235294117645,
+      "extraction_transition_net_pp": 3.3088235294117645,
+      "parsed_correctness_transition_net_pp": 0.0,
+      "original_metric_delta_pp": 3.3
+    },
+    {
+      "seed": 43,
+      "benchmark": "gaokao2023en",
+      "n": 385,
+      "matrix": [
+        [
+          84,
+          10,
+          5
+        ],
+        [
+          15,
+          89,
+          5
+        ],
+        [
+          28,
+          32,
+          117
+        ]
+      ],
+      "strict_delta_pp": 7.2727272727272725,
+      "extraction_transition_net_pp": 5.974025974025974,
+      "parsed_correctness_transition_net_pp": 1.2987012987012987,
+      "original_metric_delta_pp": 7.299999999999997
+    },
+    {
+      "seed": 43,
+      "benchmark": "college_math",
+      "n": 2818,
+      "matrix": [
+        [
+          862,
+          20,
+          21
+        ],
+        [
+          26,
+          963,
+          50
+        ],
+        [
+          59,
+          175,
+          642
+        ]
+      ],
+      "strict_delta_pp": 1.5613910574875798,
+      "extraction_transition_net_pp": 1.34847409510291,
+      "parsed_correctness_transition_net_pp": 0.21291696238466998,
+      "original_metric_delta_pp": 1.8000000000000043
+    },
+    {
+      "seed": 43,
+      "benchmark": "olympiadbench",
+      "n": 675,
+      "matrix": [
+        [
+          90,
+          15,
+          8
+        ],
+        [
+          20,
+          261,
+          9
+        ],
+        [
+          18,
+          57,
+          197
+        ]
+      ],
+      "strict_delta_pp": 2.2222222222222223,
+      "extraction_transition_net_pp": 1.4814814814814814,
+      "parsed_correctness_transition_net_pp": 0.7407407407407407,
+      "original_metric_delta_pp": 2.3000000000000007
+    },
+    {
+      "seed": 44,
+      "benchmark": "gsm8k",
+      "n": 1319,
+      "matrix": [
+        [
+          316,
+          21,
+          31
+        ],
+        [
+          14,
+          105,
+          16
+        ],
+        [
+          170,
+          54,
+          592
+        ]
+      ],
+      "strict_delta_pp": 10.007581501137226,
+      "extraction_transition_net_pp": 10.538286580742987,
+      "parsed_correctness_transition_net_pp": -0.530705079605762,
+      "original_metric_delta_pp": 10.0
+    },
+    {
+      "seed": 44,
+      "benchmark": "math",
+      "n": 5000,
+      "matrix": [
+        [
+          1481,
+          112,
+          58
+        ],
+        [
+          167,
+          814,
+          58
+        ],
+        [
+          489,
+          309,
+          1512
+        ]
+      ],
+      "strict_delta_pp": 9.72,
+      "extraction_transition_net_pp": 8.62,
+      "parsed_correctness_transition_net_pp": 1.1,
+      "original_metric_delta_pp": 9.699999999999996
+    },
+    {
+      "seed": 44,
+      "benchmark": "minerva_math",
+      "n": 272,
+      "matrix": [
+        [
+          15,
+          2,
+          0
+        ],
+        [
+          3,
+          42,
+          5
+        ],
+        [
+          5,
+          23,
+          177
+        ]
+      ],
+      "strict_delta_pp": 2.2058823529411766,
+      "extraction_transition_net_pp": 1.838235294117647,
+      "parsed_correctness_transition_net_pp": 0.36764705882352944,
+      "original_metric_delta_pp": 2.3
+    },
+    {
+      "seed": 44,
+      "benchmark": "gaokao2023en",
+      "n": 385,
+      "matrix": [
+        [
+          75,
+          11,
+          1
+        ],
+        [
+          11,
+          89,
+          8
+        ],
+        [
+          27,
+          30,
+          133
+        ]
+      ],
+      "strict_delta_pp": 6.753246753246753,
+      "extraction_transition_net_pp": 6.753246753246753,
+      "parsed_correctness_transition_net_pp": 0.0,
+      "original_metric_delta_pp": 6.700000000000003
+    },
+    {
+      "seed": 44,
+      "benchmark": "college_math",
+      "n": 2818,
+      "matrix": [
+        [
+          746,
+          24,
+          20
+        ],
+        [
+          46,
+          840,
+          44
+        ],
+        [
+          108,
+          231,
+          759
+        ]
+      ],
+      "strict_delta_pp": 3.90347764371895,
+      "extraction_transition_net_pp": 3.1227821149751596,
+      "parsed_correctness_transition_net_pp": 0.7806955287437899,
+      "original_metric_delta_pp": 4.0000000000000036
+    },
+    {
+      "seed": 44,
+      "benchmark": "olympiadbench",
+      "n": 675,
+      "matrix": [
+        [
+          83,
+          14,
+          4
+        ],
+        [
+          12,
+          236,
+          17
+        ],
+        [
+          24,
+          67,
+          218
+        ]
+      ],
+      "strict_delta_pp": 2.6666666666666665,
+      "extraction_transition_net_pp": 2.962962962962963,
+      "parsed_correctness_transition_net_pp": -0.2962962962962963,
+      "original_metric_delta_pp": 2.6000000000000014
+    },
+    {
+      "seed": 45,
+      "benchmark": "gsm8k",
+      "n": 1319,
+      "matrix": [
+        [
+          316,
+          15,
+          43
+        ],
+        [
+          19,
+          110,
+          10
+        ],
+        [
+          116,
+          46,
+          644
+        ]
+      ],
+      "strict_delta_pp": 5.837755875663381,
+      "extraction_transition_net_pp": 5.534495830174374,
+      "parsed_correctness_transition_net_pp": 0.3032600454890068,
+      "original_metric_delta_pp": 5.800000000000004
+    },
+    {
+      "seed": 45,
+      "benchmark": "math",
+      "n": 5000,
+      "matrix": [
+        [
+          1562,
+          145,
+          83
+        ],
+        [
+          124,
+          838,
+          59
+        ],
+        [
+          347,
+          195,
+          1647
+        ]
+      ],
+      "strict_delta_pp": 4.86,
+      "extraction_transition_net_pp": 5.28,
+      "parsed_correctness_transition_net_pp": -0.42,
+      "original_metric_delta_pp": 4.900000000000006
+    },
+    {
+      "seed": 45,
+      "benchmark": "minerva_math",
+      "n": 272,
+      "matrix": [
+        [
+          19,
+          1,
+          2
+        ],
+        [
+          2,
+          49,
+          8
+        ],
+        [
+          7,
+          18,
+          166
+        ]
+      ],
+      "strict_delta_pp": 2.2058823529411766,
+      "extraction_transition_net_pp": 1.838235294117647,
+      "parsed_correctness_transition_net_pp": 0.36764705882352944,
+      "original_metric_delta_pp": 2.200000000000001
+    },
+    {
+      "seed": 45,
+      "benchmark": "gaokao2023en",
+      "n": 385,
+      "matrix": [
+        [
+          88,
+          12,
+          3
+        ],
+        [
+          8,
+          81,
+          10
+        ],
+        [
+          18,
+          20,
+          145
+        ]
+      ],
+      "strict_delta_pp": 2.857142857142857,
+      "extraction_transition_net_pp": 3.896103896103896,
+      "parsed_correctness_transition_net_pp": -1.0389610389610389,
+      "original_metric_delta_pp": 2.8999999999999986
+    },
+    {
+      "seed": 45,
+      "benchmark": "college_math",
+      "n": 2818,
+      "matrix": [
+        [
+          758,
+          34,
+          16
+        ],
+        [
+          29,
+          855,
+          52
+        ],
+        [
+          68,
+          185,
+          821
+        ]
+      ],
+      "strict_delta_pp": 1.6678495386799148,
+      "extraction_transition_net_pp": 1.8452803406671399,
+      "parsed_correctness_transition_net_pp": -0.177430801987225,
+      "original_metric_delta_pp": 1.8999999999999986
+    },
+    {
+      "seed": 45,
+      "benchmark": "olympiadbench",
+      "n": 675,
+      "matrix": [
+        [
+          78,
+          19,
+          3
+        ],
+        [
+          19,
+          247,
+          9
+        ],
+        [
+          26,
+          60,
+          214
+        ]
+      ],
+      "strict_delta_pp": 3.4074074074074074,
+      "extraction_transition_net_pp": 3.4074074074074074,
+      "parsed_correctness_transition_net_pp": 0.0,
+      "original_metric_delta_pp": 3.3999999999999986
+    }
+  ],
+  "original600": {
+    "seed": 42,
+    "run": "pgtm_v2_600steps",
+    "updates": 600,
+    "rollout_cap": 512,
+    "macro_accuracy": 26.616666666666667,
+    "dense_macro_accuracy": 18.133333333333333
+  },
+  "scheduled600": [
+    {
+      "seed": 42,
+      "dense": 18.133333333333333,
+      "scheduled": 20.866666666666667,
+      "delta_pp": 2.7333333333333343
+    },
+    {
+      "seed": 43,
+      "dense": 26.1,
+      "scheduled": 27.733333333333334,
+      "delta_pp": 1.6333333333333329
+    },
+    {
+      "seed": 44,
+      "dense": 21.016666666666666,
+      "scheduled": 28.083333333333336,
+      "delta_pp": 7.06666666666667
+    },
+    {
+      "seed": 45,
+      "dense": 29.966666666666665,
+      "scheduled": 28.533333333333335,
+      "delta_pp": -1.43333333333333
+    }
+  ],
+  "sources": [
+    {
+      "outputs": "data\\remote_eval_results\\ablation_baseline_jsd_seed43\\gsm8k_final_results.json",
+      "labels": "data\\remote_eval_results\\ablation_baseline_jsd_seed43\\gsm8k_paired_labels.json",
+      "labels_sha256": "c4779fb38a739dbae5109d95387c36245b7fd6d56132aeb62b8e81fa3f6d2f45"
+    },
+    {
+      "outputs": "data\\remote_eval_results\\ablation_pgtm_weighted_seed43\\gsm8k_final_results.json",
+      "labels": "data\\remote_eval_results\\ablation_pgtm_weighted_seed43\\gsm8k_paired_labels.json",
+      "labels_sha256": "374c0bcd51acc567d112ff54652dc21527df7c5cf700ea365d8830945802bf27"
+    },
+    {
+      "outputs": "data\\remote_eval_results\\ablation_baseline_jsd_seed43\\math_final_results.json",
+      "labels": "data\\remote_eval_results\\ablation_baseline_jsd_seed43\\math_paired_labels.json",
+      "labels_sha256": "a0678dc3fc7c35ab36a1d6f0146fdc7bb8034fa35a0f08a6f8687b6d3ceacb63"
+    },
+    {
+      "outputs": "data\\remote_eval_results\\ablation_pgtm_weighted_seed43\\math_final_results.json",
+      "labels": "data\\remote_eval_results\\ablation_pgtm_weighted_seed43\\math_paired_labels.json",
+      "labels_sha256": "45a2709725d2c2d9b3738cb29640f12259cb1fcd17aa59b0c3c363f4f2af0019"
+    },
+    {
+      "outputs": "data\\remote_eval_results\\ablation_baseline_jsd_seed43\\minerva_math_final_results.json",
+      "labels": "data\\remote_eval_results\\ablation_baseline_jsd_seed43\\minerva_math_paired_labels.json",
+      "labels_sha256": "eb33f28ea0525e37da8809ccf58615dab31ee6078baee1c10726919b02a5e5fc"
+    },
+    {
+      "outputs": "data\\remote_eval_results\\ablation_pgtm_weighted_seed43\\minerva_math_final_results.json",
+      "labels": "data\\remote_eval_results\\ablation_pgtm_weighted_seed43\\minerva_math_paired_labels.json",
+      "labels_sha256": "9b70d3636ccb062c0d112add3167df0ad4eb0f9d6ef8eed5b6b3972ed456cbac"
+    },
+    {
+      "outputs": "data\\remote_eval_results\\ablation_baseline_jsd_seed43\\gaokao2023en_final_results.json",
+      "labels": "data\\remote_eval_results\\ablation_baseline_jsd_seed43\\gaokao2023en_paired_labels.json",
+      "labels_sha256": "3aa2855840bd59428d2793e34f23164a89a8db1ab0d258704835a4e0ec1c4d0f"
+    },
+    {
+      "outputs": "data\\remote_eval_results\\ablation_pgtm_weighted_seed43\\gaokao2023en_final_results.json",
+      "labels": "data\\remote_eval_results\\ablation_pgtm_weighted_seed43\\gaokao2023en_paired_labels.json",
+      "labels_sha256": "fbce5eae7d21918e0e8e1db93a8df905f3f722ffae7f3070d8444c57690d82c6"
+    },
+    {
+      "outputs": "data\\remote_eval_results\\ablation_baseline_jsd_seed43\\college_math_final_results.json",
+      "labels": "data\\remote_eval_results\\ablation_baseline_jsd_seed43\\college_math_paired_labels.json",
+      "labels_sha256": "e4f8bf37c5e1f18674e6f9bf8d0af4969979cc52e4d5f1edc92f75c93d8afabb"
+    },
+    {
+      "outputs": "data\\remote_eval_results\\ablation_pgtm_weighted_seed43\\college_math_final_results.json",
+      "labels": "data\\remote_eval_results\\ablation_pgtm_weighted_seed43\\college_math_paired_labels.json",
+      "labels_sha256": "219a7ae34e84ab4b128a4e4ee521c9cd7be029acbb18035646e95c455e45917c"
+    },
+    {
+      "outputs": "data\\remote_eval_results\\ablation_baseline_jsd_seed43\\olympiadbench_final_results.json",
+      "labels": "data\\remote_eval_results\\ablation_baseline_jsd_seed43\\olympiadbench_paired_labels.json",
+      "labels_sha256": "5edcbbb27dd40aac0b3f3cfcf23a7c8035fc85293b981db791ee034d74bfb7f7"
+    },
+    {
+      "outputs": "data\\remote_eval_results\\ablation_pgtm_weighted_seed43\\olympiadbench_final_results.json",
+      "labels": "data\\remote_eval_results\\ablation_pgtm_weighted_seed43\\olympiadbench_paired_labels.json",
+      "labels_sha256": "f134726672ae0be98d7916bfd79b0d410f139306099b64b93996b192a745939e"
+    },
+    {
+      "outputs": "data\\remote_eval_results\\ablation_baseline_jsd_seed44\\gsm8k_final_results.json",
+      "labels": "data\\remote_eval_results\\ablation_baseline_jsd_seed44\\gsm8k_paired_labels.json",
+      "labels_sha256": "ff83ed783abd9c07a0bbec1009ab1f546c3ed37c86f6a92edb6a7e71b520e870"
+    },
+    {
+      "outputs": "data\\remote_eval_results\\ablation_pgtm_weighted_seed44\\gsm8k_final_results.json",
+      "labels": "data\\remote_eval_results\\ablation_pgtm_weighted_seed44\\gsm8k_paired_labels.json",
+      "labels_sha256": "6affbf6838a47c50458b40b4026340da7581e40e705ac33299a0f2d585151d6f"
+    },
+    {
+      "outputs": "data\\remote_eval_results\\ablation_baseline_jsd_seed44\\math_final_results.json",
+      "labels": "data\\remote_eval_results\\ablation_baseline_jsd_seed44\\math_paired_labels.json",
+      "labels_sha256": "489f6e558c728b30c6182ae7621864c4d796b5c308e637ec7b7138c6069bd414"
+    },
+    {
+      "outputs": "data\\remote_eval_results\\ablation_pgtm_weighted_seed44\\math_final_results.json",
+      "labels": "data\\remote_eval_results\\ablation_pgtm_weighted_seed44\\math_paired_labels.json",
+      "labels_sha256": "7d40d37efc4c638df6144fc1480194c80eeba6697c7cc7414aeaa9e06b778011"
+    },
+    {
+      "outputs": "data\\remote_eval_results\\ablation_baseline_jsd_seed44\\minerva_math_final_results.json",
+      "labels": "data\\remote_eval_results\\ablation_baseline_jsd_seed44\\minerva_math_paired_labels.json",
+      "labels_sha256": "74cd3b12331693d16cc25e2d05f00c15233635fc2424aabd8c4b8b697f5e342c"
+    },
+    {
+      "outputs": "data\\remote_eval_results\\ablation_pgtm_weighted_seed44\\minerva_math_final_results.json",
+      "labels": "data\\remote_eval_results\\ablation_pgtm_weighted_seed44\\minerva_math_paired_labels.json",
+      "labels_sha256": "b0e6cd79f4ef65040579c00fadd9ee4f520c6881b5709c477e918932b2049b2e"
+    },
+    {
+      "outputs": "data\\remote_eval_results\\ablation_baseline_jsd_seed44\\gaokao2023en_final_results.json",
+      "labels": "data\\remote_eval_results\\ablation_baseline_jsd_seed44\\gaokao2023en_paired_labels.json",
+      "labels_sha256": "af9abad41a1ff5a2e70acecb62112e363f2579ead1556119896a4959d89c572c"
+    },
+    {
+      "outputs": "data\\remote_eval_results\\ablation_pgtm_weighted_seed44\\gaokao2023en_final_results.json",
+      "labels": "data\\remote_eval_results\\ablation_pgtm_weighted_seed44\\gaokao2023en_paired_labels.json",
+      "labels_sha256": "54f7abd480260c97a4241cfcf07ed561eace27b58c83b87223d07970169fbf1b"
+    },
+    {
+      "outputs": "data\\remote_eval_results\\ablation_baseline_jsd_seed44\\college_math_final_results.json",
+      "labels": "data\\remote_eval_results\\ablation_baseline_jsd_seed44\\college_math_paired_labels.json",
+      "labels_sha256": "652a16c177051247ec44331935ebd3d81518edb04358a7703f09f82c83aeda09"
+    },
+    {
+      "outputs": "data\\remote_eval_results\\ablation_pgtm_weighted_seed44\\college_math_final_results.json",
+      "labels": "data\\remote_eval_results\\ablation_pgtm_weighted_seed44\\college_math_paired_labels.json",
+      "labels_sha256": "505fa99da629eb7fe57801f7a98bcc89f75eb900da56b2c15fb31580db717ba0"
+    },
+    {
+      "outputs": "data\\remote_eval_results\\ablation_baseline_jsd_seed44\\olympiadbench_final_results.json",
+      "labels": "data\\remote_eval_results\\ablation_baseline_jsd_seed44\\olympiadbench_paired_labels.json",
+      "labels_sha256": "69029c2b2001c64b478e17439152805f288df48653508e06e5946ddddf934408"
+    },
+    {
+      "outputs": "data\\remote_eval_results\\ablation_pgtm_weighted_seed44\\olympiadbench_final_results.json",
+      "labels": "data\\remote_eval_results\\ablation_pgtm_weighted_seed44\\olympiadbench_paired_labels.json",
+      "labels_sha256": "cbfb05e30329084f4833731db42dbdc1ce51471b13c20e8f13f9fc86552d8a2b"
+    },
+    {
+      "outputs": "data\\remote_eval_results\\ablation_baseline_jsd_seed45\\gsm8k_final_results.json",
+      "labels": "data\\remote_eval_results\\ablation_baseline_jsd_seed45\\gsm8k_paired_labels.json",
+      "labels_sha256": "0a075f74200f825309d2ad28e24c1a80c8478646bb0639285a5c312c3d339902"
+    },
+    {
+      "outputs": "data\\remote_eval_results\\ablation_pgtm_weighted_seed45\\gsm8k_final_results.json",
+      "labels": "data\\remote_eval_results\\ablation_pgtm_weighted_seed45\\gsm8k_paired_labels.json",
+      "labels_sha256": "09d33a322158c109e28c8bb341310b7e6eb44ef0ecb42aecca601f8aa3da718b"
+    },
+    {
+      "outputs": "data\\remote_eval_results\\ablation_baseline_jsd_seed45\\math_final_results.json",
+      "labels": "data\\remote_eval_results\\ablation_baseline_jsd_seed45\\math_paired_labels.json",
+      "labels_sha256": "384768e529e1f94fc80cefb156a66708a47a4aa6b256979598c14b5a8ac9314d"
+    },
+    {
+      "outputs": "data\\remote_eval_results\\ablation_pgtm_weighted_seed45\\math_final_results.json",
+      "labels": "data\\remote_eval_results\\ablation_pgtm_weighted_seed45\\math_paired_labels.json",
+      "labels_sha256": "8c344866eef5561e47ee238f895c2e505be8da92d77f80fe6c8cd68c1b6272eb"
+    },
+    {
+      "outputs": "data\\remote_eval_results\\ablation_baseline_jsd_seed45\\minerva_math_final_results.json",
+      "labels": "data\\remote_eval_results\\ablation_baseline_jsd_seed45\\minerva_math_paired_labels.json",
+      "labels_sha256": "0e7151c36df50a3c46509efd014176ec40bd7616abc6dd7dcd0e32b10ff1bd92"
+    },
+    {
+      "outputs": "data\\remote_eval_results\\ablation_pgtm_weighted_seed45\\minerva_math_final_results.json",
+      "labels": "data\\remote_eval_results\\ablation_pgtm_weighted_seed45\\minerva_math_paired_labels.json",
+      "labels_sha256": "55b13e7f769239698cdd95aa70e05433fabca3d5c0b8b0f787c3922f539eee0d"
+    },
+    {
+      "outputs": "data\\remote_eval_results\\ablation_baseline_jsd_seed45\\gaokao2023en_final_results.json",
+      "labels": "data\\remote_eval_results\\ablation_baseline_jsd_seed45\\gaokao2023en_paired_labels.json",
+      "labels_sha256": "0bcc07cb72deacd056e8c8039b97bff8fd16ff071d1444adb6a2d1e1e662f50c"
+    },
+    {
+      "outputs": "data\\remote_eval_results\\ablation_pgtm_weighted_seed45\\gaokao2023en_final_results.json",
+      "labels": "data\\remote_eval_results\\ablation_pgtm_weighted_seed45\\gaokao2023en_paired_labels.json",
+      "labels_sha256": "f03168c45e236ff2cc76b904f31f2e26f133f02dc170d95c156f284c53c57052"
+    },
+    {
+      "outputs": "data\\remote_eval_results\\ablation_baseline_jsd_seed45\\college_math_final_results.json",
+      "labels": "data\\remote_eval_results\\ablation_baseline_jsd_seed45\\college_math_paired_labels.json",
+      "labels_sha256": "b9eff86d9747d748ee86baa642350ad32551afc7e206141348a7a35af116fcac"
+    },
+    {
+      "outputs": "data\\remote_eval_results\\ablation_pgtm_weighted_seed45\\college_math_final_results.json",
+      "labels": "data\\remote_eval_results\\ablation_pgtm_weighted_seed45\\college_math_paired_labels.json",
+      "labels_sha256": "6f53c0b4ffa557184143ebbbda5accf4ab7215cbd443edb76af72e609bb43df9"
+    },
+    {
+      "outputs": "data\\remote_eval_results\\ablation_baseline_jsd_seed45\\olympiadbench_final_results.json",
+      "labels": "data\\remote_eval_results\\ablation_baseline_jsd_seed45\\olympiadbench_paired_labels.json",
+      "labels_sha256": "402114261bdf4b4669f98332c5190b65a1a0236424de0a7e0f05c327889c3c82"
+    },
+    {
+      "outputs": "data\\remote_eval_results\\ablation_pgtm_weighted_seed45\\olympiadbench_final_results.json",
+      "labels": "data\\remote_eval_results\\ablation_pgtm_weighted_seed45\\olympiadbench_paired_labels.json",
+      "labels_sha256": "5542dc07d456ad69998b9f87a3a9dd58fdb3af5a46aa1436b2031804c409e706"
+    }
+  ]
+}

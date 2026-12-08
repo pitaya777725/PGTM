@@ -1,0 +1,120 @@
+\section{EXPERIMENTS}
+\label{sec:experiments}
+
+\textbf{Setup.} We train Qwen2.5-Math-1.5B on a NuminaMath-derived prompt set
+with on-policy rollouts. The privileged branch receives a verified solution or
+answer context; the student is trained and evaluated with the problem alone.
+We evaluate exact-answer macro accuracy across GSM8K \cite{cobbe2021gsm8k},
+MATH \cite{hendrycks2021math}, Minerva Math, Gaokao 2023 EN, College Math, and
+OlympiadBench \cite{he2024olympiadbench}. We additionally report the
+micro-averaged rate of metric-empty or unparseable outputs across all 10,469
+evaluation instances. Matched 200- and 600-step runs use micro-batch one,
+gradient accumulation eight, maximum completion length 512, and seeds 42--45.
+
+\textbf{Matched short-budget result.} Table~\ref{tab:main} gives the central
+comparison. Weighted PGTM improves every matched seed and raises mean macro
+accuracy by 3.90 points; it also lowers the metric-empty/unparseable rate.
+This is evidence for a short-budget allocation effect, not a claim that PGTM
+uniformly dominates dense distillation at every training horizon.
+
+\begin{table}[t]
+\caption{Matched 200-step comparison. Empty denotes metric-empty or
+unparseable outputs; lower is better.}
+\label{tab:main}
+\centering
+\small
+\begin{tabular}{lrrr}
+\toprule
+Seed & Dense & PGTM & $\Delta$\\
+\midrule
+42 & 26.00 & 27.65 & +1.65\\
+43 & 25.82 & 30.35 & +4.53\\
+44 & 22.30 & 28.18 & +5.88\\
+45 & 23.87 & 27.38 & +3.52\\
+\midrule
+Mean & 24.50 & \textbf{28.39} & \textbf{+3.90}\\
+Empty rate & 43.47\% & \textbf{35.07\%} & -8.40\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Adjacent-method controls.} To situate the result under the same
+short-budget protocol, we reproduce three selective-distillation configurations
+in the common training framework for seeds 43--45. These are configuration
+reproductions rather than the original authors' implementations, so they are
+not claims of a general ranking. PGTM has the highest three-seed mean and the
+lowest empty rate in this restricted comparison; PACED is the closest method
+but exhibits larger seed variation.
+
+\begin{table}[t]
+\caption{Seed 43--45 controls at 200 steps. ``FiRe-style'' and ``Purified''
+denote common-framework configurations, not official reproductions.}
+\label{tab:adjacent}
+\centering
+\scriptsize
+\begin{tabular}{lrr}
+\toprule
+Method & Accuracy (\%) & Empty (\%)\\
+\midrule
+Dense OPSD & 23.99 $\pm$ 1.76 & 44.24\\
+FiRe-style \cite{li2026fire} & 24.34 $\pm$ 1.96 & 42.49\\
+Purified \cite{shen2026purified} & 22.91 $\pm$ 1.27 & 47.39\\
+PACED \cite{xu2026paced} & 27.20 $\pm$ 3.98 & 36.67\\
+PGTM weighted & \textbf{28.64 $\pm$ 1.54} & \textbf{34.52}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Controls and horizon.} Under a compute-aligned seed-42 control, raw
+weighted PGTM reaches 27.65\% accuracy versus 26.00\% for dense OPSD; a
+per-sample valid-mean normalization falls to 21.22\%. This makes a
+loss-scale-only explanation unlikely, but it does not isolate update-level
+normalization. At 600 steps, a floor-0.10-to-dense linear schedule yields
+26.30\% versus 23.80\% for dense OPSD (four seeds), with three improving
+seeds. A 300-step single-seed grid selects floor 0.15 with linear decay as its
+best cell (29.53\% macro accuracy; 33.03\% empty). In contrast, 1030-step
+independent long runs do not show a stable advantage for fixed weighting or the
+schedule. These results motivate an early selective phase followed by restored
+dense coverage, while limiting the long-horizon claim.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.98\linewidth]{pgtm_schedule_multiseed_600.pdf}
+  \caption{The 600-step matched comparison suggests that a linear transition
+  from selective to dense supervision improves three of four seeds, but the
+  variance prevents a claim of conclusive long-horizon dominance.}
+  \label{fig:schedule}
+\end{figure}
+
+\textbf{What does the gap weight?} Token taxonomy shows that high-gap positions
+are not dominated by formatting artifacts, but they are not a precise detector
+of mathematical reasoning either. Signed-gap analysis further shows that
+positive shifts include many ordinary semantic tokens; indiscriminately
+reversing them can discard useful teacher information. These diagnostics support
+unsigned weighting as a conservative allocation rule.
+
+\textbf{Objective-form ablation.} Table~\ref{tab:ablation} compares objectives
+using the same seed-42, 200-step training setup. Weighting improves both
+accuracy and output validity relative to dense OPSD. Adding a dense branch does
+not improve this short-budget result. The valid-mean normalization changes both
+the within-example and between-example loss weighting, so it is an informative
+control rather than an exact update-level scale match. The AntiSD-style loss is
+included to test the signed-reversal assumption in the same implementation.
+
+\begin{table}[t]
+\caption{Compute-aligned seed-42 ablation at 200 steps.}
+\label{tab:ablation}
+\centering
+\scriptsize
+\begin{tabular}{lrr}
+\toprule
+Objective & Accuracy (\%) & Empty (\%)\\
+\midrule
+Dense OPSD & 26.00 & 41.15\\
+PGTM weighted & \textbf{27.65} & \textbf{36.72}\\
+PGTM + dense & 26.78 & 37.81\\
+PGTM valid-mean & 21.22 & 48.37\\
+AntiSD-style & 14.38 & 56.50\\
+\bottomrule
+\end{tabular}
+\end{table}

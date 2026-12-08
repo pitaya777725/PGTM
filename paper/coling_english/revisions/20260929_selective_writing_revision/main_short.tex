@@ -1,0 +1,264 @@
+\documentclass[11pt]{article}
+\usepackage[review]{acl}
+\usepackage{times}
+\usepackage{latexsym}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{microtype}
+\usepackage{inconsolata}
+\usepackage{amsmath,amssymb,booktabs,tabularx,array,multirow,graphicx}
+\usepackage{enumitem,xcolor,url,float}
+\hypersetup{hidelinks}
+\setlist{nosep,leftmargin=*}
+\newcommand{\pgtm}{\textsc{PGTM}}
+\newcommand{\jsd}{\mathrm{JSD}}
+
+\title{Reference-Sensitive Token Weighting for On-Policy Self-Distillation}
+\author{Anonymous Authors}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+On-policy self-distillation trains on student-generated completions using a privileged teacher conditioned on a reference answer or solution. We study whether the reference-induced change in a sampled token's probability can guide token-level supervision. We propose Privileged-Gap Token Modulation (\pgtm), which scores each sampled token with and without the reference using the current model. It maps the absolute log-probability difference to a bounded weight on the full-vocabulary Jensen--Shannon distillation loss, applied before clipping. After 200 updates with Qwen2.5-Math-1.5B, \pgtm\ improves six-task macro accuracy by 3.90 percentage points over Dense JSD across four seeds. It also outperforms uniform mean-weight and shuffled-weight controls in matched comparisons. In a paired analysis on seeds 43--45, answer extractability increases from 55.76\% to 65.48\%. Net transitions between unparseable outputs and correct answers account for most of the strict-label accuracy gain on these seeds. These results support using reference sensitivity to allocate token-level supervision in self-distillation.
+\end{abstract}
+
+\section{Introduction}
+On-policy distillation trains a student on its own generated completions using token-level teacher feedback \citep{agarwal2024gkd}. On-policy self-distillation (OPSD) obtains this feedback from a privileged teacher, a version of the model conditioned on a reference answer or solution \citep{zhao2026sdr}. The student sees only the question and generates the trajectory on which the teacher provides feedback. We study how to allocate this supervision across the student's sampled tokens.
+
+Dense distillation with Jensen--Shannon divergence (JSD) already produces different losses at different token positions, but each loss aggregates disagreement over the full vocabulary. It does not explicitly weight positions by how much the reference changes the probability of the token actually sampled. A reference can redistribute probability among alternative continuations while leaving the sampled token's probability nearly unchanged. It can also substantially increase or decrease the probability of that token. Distinguishing these cases ties the weighting decision to the continuation chosen by the student. We hypothesize that this sampled-token sensitivity provides a useful additional weighting signal. It can be measured by scoring the same continuation with and without the reference, holding the model parameters and generated prefix fixed.
+
+We propose Privileged-Gap Token Modulation (\pgtm), which maps this absolute log-probability difference to a bounded weight on the JSD loss. The privileged teacher supplies the target distribution, and the gap determines the token weight. With Qwen2.5-Math-1.5B, \pgtm\ improves six-task macro accuracy by 3.90 percentage points after 200 updates. Uniform mean-weight and shuffled-weight controls test the value of assigning each weight to its sampled token. On seeds 43--45, paired output analysis shows that net transitions from unparseable outputs to correct answers account for most of the strict-label accuracy gain.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.94\textwidth]{../figures/pgtm_method_framework_v3.png}
+\caption{\pgtm\ scores each sampled token with two stop-gradient views of the current model. Both receive the problem and generated prefix; the privileged view additionally receives the reference. The absolute log-probability gap sets the JSD weight. The weighted loss is then clipped and averaged over valid tokens.}
+\label{fig:method}
+\end{figure*}
+
+\section{Related Work}
+Generalized Knowledge Distillation trains on student-generated trajectories \citep{agarwal2024gkd}. Self-Distilled Reasoner introduces a privileged self-teacher and studies both full-vocabulary distillation and sampled-token policy gradients \citep{zhao2026sdr}. Its reported experiments fix the teacher to the initial policy. Our privileged and reference-free teachers use the current model parameters. We map their absolute sampled-token log-probability gap to a bounded weight on full-vocabulary JSD.
+
+Selective distillation uses uncertainty and teacher--student divergence to identify informative tokens \citep{xu2026tip,li2026fire}. PW-OPSD uses within-sequence position weights \citep{liu2026positionweighted}, whereas IW-OPD derives weights from accumulated teacher--student discrepancies along the prefix \citep{xie2026position}. \pgtm\ uses the local reference-induced probability change at the sampled token. Purified OPSD examines shortcuts introduced by reference conditioning \citep{shen2026purified}. Our gap measures the change in prediction at fixed model parameters and prefix.
+
+\section{Method}
+Given a problem $x$, the student samples a completion $\hat y_{1:T}\sim p_\theta(\cdot\mid x)$ (Figure~\ref{fig:method}). Three forward passes use the current parameters: a student with gradients, a privileged teacher with reference $c$, and a reference-free teacher with the student prompt,
+\begin{align}
+q_t^c(\cdot)&=q_\phi(\cdot\mid x,c,\hat y_{<t}), &
+q_t^0(\cdot)&=q_\phi(\cdot\mid x,\hat y_{<t}),
+\end{align}
+where $\phi=\operatorname{sg}(\theta)$. Both teacher branches score the same completion and prefix with gradients stopped. Teacher feedback is therefore evaluated along the student's trajectory, including prefixes that depart from the reference solution. The reference-free branch supplies the comparison probability at each of these prefixes. Only the student pass contributes gradients.
+
+For the sampled token $\hat y_t$, define the privileged gap and its bounded weight:
+\begin{align}
+g_t&=\left|\log q_t^c(\hat y_t)-\log q_t^0(\hat y_t)\right|,\\
+w_t&=1-\exp(-g_t/\tau),\qquad \tau=1.
+\end{align}
+The log-probability difference expresses a multiplicative change in probability. For example, doubling or halving the probability of a sampled token gives $g_t=\log 2$ and, with $\tau=1$, $w_t=0.5$. Agreement on that token gives zero weight. The exponential mapping increases smoothly toward one as the gap grows, preserving the ordering of gaps while compressing large values.
+
+\paragraph{Weighted distillation.}
+Let $d_t=\jsd_{0.5}(p_{\theta,t},q_t^c)$ over the full vocabulary. The target covers alternative tokens as well as the sampled one. A large gap can arise when the reference disfavors the sampled token; for an unclipped term with positive weight, the distributional loss guides the student toward the reference-conditioned distribution. Let $m_t$ mask valid completion tokens. Our loss is
+\begin{equation}
+\mathcal L_{\mathrm{PGTM}}
+=\frac{\sum_t m_t\min(w_td_t,\delta)}{\sum_t m_t},
+\qquad \delta=0.05.
+\end{equation}
+The token weight satisfies $0\leq w_t<1$ and is applied before clipping the full-vocabulary loss at each position. With stopped teacher gradients, each term contributes $w_t\nabla_\theta d_t$ below the cap and zero gradient above it. Thus, the gap sets the pre-clipping coefficient; a larger gap need not yield stronger supervision after clipping. We average over valid completion tokens, retaining variation in the mean weight across completions.
+
+\paragraph{Controls.}
+Dense JSD sets $w_t=1$ in the same clipped objective. The uniform mean-weight control replaces the weights by their mean over all valid tokens in an optimizer update. This comparison asks whether token-specific coefficients improve on applying a shared coefficient to the entire update. The shuffled-weight control permutes each completion's weights across its valid positions. It retains the weight multiset within that completion while changing which prefixes receive the weights. Comparing this variant with \pgtm\ tests the value of assigning each weight to the token whose probability change produced it.
+
+\section{Experimental Setup}
+Training uses 5,035 prompts from NuminaMath-Cot-Distillation-100K \citep{omniai2026numina}, with 265 additional prompts held out for validation. The privileged branch receives the stored answer or solution; the other branches receive only the question and generated prefix. We evaluate the six-task Qwen2.5-Math suite \citep{yang2024qwen25math}: GSM8K \citep{cobbe2021gsm8k}, MATH \citep{hendrycks2021math}, Minerva Math, Gaokao 2023 EN, College Math, and OlympiadBench \citep{he2024olympiadbench}, totaling 10,469 examples.
+
+The model is Qwen2.5-Math-1.5B \citep{yang2024qwen25math}. The student prompt requests a step-by-step solution ending in \texttt{\textbackslash boxed\{\}}; the privileged prompt adds a delimited reference block. Training uses AdamW with learning rate $5\times10^{-6}$, effective batch size 8, 200 updates, a 512-token rollout cap, temperature 1.0, top-$p=0.95$, and top-$k=20$. Evaluation uses the \texttt{qwen-boxed} template and greedy decoding; Appendix~\ref{app:diagnostics} details the generation limits for the paired-output runs. Accuracy is the unweighted mean across the six tasks, giving each benchmark equal influence on the aggregate score. An output is \emph{parseable} when its evaluation record contains a nonempty extracted answer. We report extraction outcomes alongside accuracy to describe both the availability of an extracted answer and its correctness.
+
+The main comparison uses microbatch size 1 and gradient accumulation 8 on seeds 42--45. Per-example labels and the shuffled-weight control are available for seeds 43--45. A separate matched comparison of Dense, uniform, and \pgtm\ uses microbatch size 8 and accumulation 1 on seeds 43--45, so the uniform coefficient is computed over a complete update. We compare controls within their respective microbatch settings.
+
+\section{Results}
+\subsection{Accuracy Across Benchmarks}
+Across seeds 42--45, \pgtm\ raises six-task macro accuracy from 24.50 to 28.39 (Table~\ref{tab:primary-results}), a mean seed-wise gain of 3.90 percentage points from unrounded scores. All four seeds improve. The three-seed task breakdown shows gains on all six benchmarks, ranging from 2.56 points on College Math to 7.37 on GSM8K (Table~\ref{tab:benchmark-main}).
+
+\begin{table}[!ht]
+\centering\footnotesize
+\setlength{\tabcolsep}{3.0pt}
+\caption{Six-task macro accuracy (\%) after 200 updates. All runs use microbatch size 1 and accumulation 8.}
+\label{tab:primary-results}
+\begin{tabular}{lrrrrr}
+\toprule
+Method & S42 & S43 & S44 & S45 & Mean\\
+\midrule
+Dense JSD & 26.00 & 25.82 & 22.30 & 23.87 & 24.50\\
+PGTM & 27.65 & 30.35 & 28.18 & 27.38 & \textbf{28.39}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!ht]
+\centering\footnotesize
+\setlength{\tabcolsep}{3.2pt}
+\caption{Per-benchmark accuracy on seeds 43--45 (mean $\pm$ standard deviation, \%).}
+\label{tab:benchmark-main}
+\begin{tabular}{lrrr}
+\toprule
+Task & Dense & PGTM & $\Delta$\\
+\midrule
+GSM8K & 29.90$\pm$3.04 & 37.27$\pm$2.80 & +7.37\\
+MATH & 35.87$\pm$2.80 & 42.80$\pm$2.10 & +6.93\\
+Minerva Math & 7.33$\pm$1.00 & 9.93$\pm$1.29 & +2.60\\
+Gaokao 2023 EN & 25.80$\pm$2.14 & 31.43$\pm$2.06 & +5.63\\
+College Math & 29.57$\pm$2.03 & 32.13$\pm$1.60 & +2.56\\
+OlympiadBench & 15.50$\pm$1.04 & 18.27$\pm$0.70 & +2.77\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Token-Weight Controls}
+In the microbatch-8 comparison, uniform mean-weighting raises accuracy from 26.20 to 27.77. \pgtm\ reaches 28.79, a further 1.02 points, and exceeds uniform on every seed (Table~\ref{tab:controls}). Token-specific weights thus improve on a uniform coefficient in this setting.
+
+In the microbatch-1 comparison, shuffling the weights lowers the three-seed mean from 28.64 to 27.63, a mean seed-wise drop of 1.00 point from unrounded scores. Both comparisons favor assigning weights to the tokens whose reference-induced probability changes produced them.
+
+\begin{table}[!ht]
+\centering\footnotesize
+\setlength{\tabcolsep}{3.1pt}
+\caption{Control accuracies (\%). Each block uses a matched microbatch size (MB); effective batch size is 8 throughout.}
+\label{tab:controls}
+\begin{tabular}{llrrrr}
+\toprule
+ & Method & S43 & S44 & S45 & Mean\\
+\midrule
+MB 8 & Dense & 26.47 & 24.93 & 27.20 & 26.20\\
+ & Uniform & 27.04 & 28.87 & 27.41 & 27.77\\
+ & PGTM & 27.37 & 29.95 & 29.05 & \textbf{28.79}\\
+\addlinespace
+MB 1 & PGTM & 30.35 & 28.18 & 27.38 & 28.64\\
+ & Shuffled & 29.05 & 27.59 & 26.26 & 27.63\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Answer Extractability}
+We pair outputs by question and seed, classifying each as correct and parseable (C), parsed but wrong (W), or unparseable (U). Correctness is re-scored from saved predictions; empty predictions are assigned to U regardless of that score (Appendix~\ref{app:diagnostics}). Across seeds 43--45, \pgtm\ raises the pooled parseable-output rate from 55.76\% to 65.48\%. Table~\ref{tab:outcomes} accounts for all 31,407 paired evaluations.
+
+There are 2,055 U-to-C transitions and 417 C-to-U transitions, giving a net increase of 1,638 correct answers. Transitions between W and C add another 36, for a total gain of 1,674 correct answers. Averaging transition contributions equally across tasks and seeds gives $4.51+0.10=4.61$ percentage points under these strict outcome labels (Appendix~\ref{app:diagnostics}). Net transitions between unparseable outputs and correct answers therefore account for most of the measured gain.
+
+Figure~\ref{fig:paired-case} shows a paired example in which \pgtm\ completes the calculation and returns a correct final answer. Across the same runs, its outputs are also shorter and contain fewer repeated spans (Appendix~\ref{app:text-diagnostics}).
+
+\begin{table}[!ht]
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+\caption{Paired outcome counts on seeds 43--45. Rows are Dense JSD outcomes; columns are \pgtm\ outcomes. C: correct and parseable; W: parsed but wrong; U: unparseable.}
+\label{tab:outcomes}
+\begin{tabular}{lrrr}
+\toprule
+Dense JSD / PGTM & C & W & U\\
+\midrule
+C & 8652 & 650 & 417\\
+W & 686 & 6662 & 446\\
+U & 2055 & 1859 & 9980\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\fbox{\begin{minipage}{0.93\columnwidth}
+\footnotesize
+\textbf{Problem (abridged).} One glass costs \$5; every second glass costs 60\% of that price. What is the cost of 16 glasses?\par\smallskip
+\textbf{Dense JSD (excerpt).}\par
+``You are a helpful assistant. \ldots\ You are a helpful assistant. \ldots''\par\smallskip
+\textbf{PGTM (excerpt).}\par
+``Therefore, Kylar will get 8 glasses that cost \$5 each and 8 glasses that cost \$3 each. \ldots\ So, the total amount Kylar needs to pay for 16 glasses is $\boxed{64}$.''
+\end{minipage}}
+\caption{Saved GSM8K outputs for seed 43, example 5. Ellipses mark omitted text. Dense JSD repeats the instruction and yields no extracted answer; \pgtm\ returns the correct answer.}
+\label{fig:paired-case}
+\end{figure}
+
+\paragraph{Additional training budgets.}
+At 600 updates with the same 512-token rollout cap, seed-42 runs score 26.62 for \pgtm\ and 18.13 for Dense JSD. At 1,030 updates with a 1024-token cap, the corresponding scores are 30.15 and 34.07. Appendix~\ref{app:longer} reports these separate training runs and a four-seed scheduled variant at 600 updates.
+
+\section{Conclusion}
+\pgtm\ uses the reference-induced change in sampled-token log probability to weight the self-distillation loss. At 200 updates, it improves six-task macro accuracy by 3.90 percentage points over Dense JSD across four seeds. Matched controls support the value of assigning each weight to its sampled token. On seeds 43--45, net transitions from unparseable outputs to correct answers account for most of the strict-label accuracy gain. Together, these results support reference-sensitive allocation of token-level supervision for mathematical self-distillation.
+
+\clearpage
+\section{Limitations}
+The experiments cover Qwen2.5-Math-1.5B and six mathematical reasoning benchmarks; transfer to other model families and domains remains to be evaluated. The four-seed comparison of the original \pgtm\ objective uses 200 updates; its 600- and 1,030-update results use one seed each. The four-seed 600-update experiment evaluates the scheduled variant defined in Appendix~\ref{app:longer}. The data audit covers exact normalized question matches.
+
+\bibliography{references}
+\clearpage
+\appendix
+\section{Additional Diagnostics}
+\label{app:diagnostics}
+
+\paragraph{Evaluation audit.}
+Main results use saved benchmark accuracies, rounded to one decimal place by the harness. Paired analysis regrades saved extracted predictions with the same grader; neither generation nor prediction extraction is repeated. Strict labels assign empty predictions to U and nonempty predictions to C/W according to regraded correctness. Five empty predictions per run receive positive regraded scores. These involve identical examples across methods and seeds, so assigning them to U leaves the paired gain unchanged. Across seeds 43--45, regraded and strict-label macro gains are both 4.61 points, versus 4.64 from original metrics. Original and regraded task accuracies differ by at most 0.26 points.
+
+\paragraph{Evaluation generation limits.}
+All six paired-output runs use a 4,096-token generation cap and, as logged by vLLM V1 (0.8.5.post1), a 4,096-token total context limit. For a prompt of $L$ tokens, generation therefore stops after at most $4{,}096-L$ new tokens, or earlier upon EOS or configured stop conditions.
+
+\paragraph{Paired transition accounting.}
+Outputs are aligned by example ID, with question equality verified. Let $N_{i\to j}$ count a transition within one task and seed, and $n$ be that cell's example count. Its strict accuracy gain in percentage points is
+\begin{align}
+\Delta={100\over n}\big[&N_{\mathrm{U}\to\mathrm{C}}-N_{\mathrm{C}\to\mathrm{U}}\nonumber\\
+&+N_{\mathrm{W}\to\mathrm{C}}-N_{\mathrm{C}\to\mathrm{W}}\big].
+\end{align}
+Averaging equally over six tasks and three seeds gives contributions of 4.5094 points from U/C transitions and 0.0959 from W/C transitions. Pooled counts in Table~\ref{tab:outcomes} refer to seed--example pairs; the matrix also gives 3,914 unparseable-to-parseable transitions and 863 in reverse.
+
+\paragraph{Data audit.}
+Unicode NFKC normalization, case folding, and whitespace collapsing yield 5,023 unique questions among 5,035 training examples. Exact normalized matching finds one overlap with the 10,469 evaluation questions, in MATH. The local training files do not identify the upstream dataset revision.
+
+\subsection{Additional Training Budgets}
+\label{app:longer}
+At 600 updates, seed-42 runs score 26.62 for \pgtm\ and 18.13 for Dense JSD. Both use a 512-token rollout cap, microbatch size 1, accumulation 8, and 30 warmup updates followed by cosine learning-rate decay from $5\times10^{-6}$. Each run starts from the base model with a 600-update horizon.
+
+Scheduled PGTM retains Dense JSD and adds a linearly decaying PGTM term with $\widetilde w_t=\max(w_t,0.10)$:
+\begin{equation}
+\mathcal L_{\mathrm{sched}}(u)=\mathcal L_{\mathrm{Dense}}+
+\left(1-\frac{u}{U}\right)\mathcal L_{\mathrm{PGTM}}(\widetilde w),
+\end{equation}
+Here $u=1,\ldots,U$ is the update number. At $U=600$ with 512-token rollouts, scheduled PGTM improves mean accuracy by 2.50 points and wins on three of four seeds (Table~\ref{tab:scheduled600}).
+
+\begin{table}[ht]
+\centering\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{Six-task macro accuracy (\%) at 600 updates with 512-token rollouts.}
+\label{tab:scheduled600}
+\begin{tabular}{lrrr}
+\toprule
+Seed & Dense JSD & Scheduled PGTM & $\Delta$\\
+\midrule
+42 & 18.13 & 20.87 & +2.73\\
+43 & 26.10 & 27.73 & +1.63\\
+44 & 21.02 & 28.08 & +7.07\\
+45 & 29.97 & 28.53 & $-1.43$\\
+Mean & 23.80 & 26.30 & +2.50\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+At 1,030 updates with 1024-token rollouts, seed-42 scores are 34.07 for Dense JSD, 30.15 for \pgtm, and 28.48 for scheduled PGTM. This setting changes both training horizon and rollout cap.
+
+\paragraph{Normalization sensitivity.}
+Before clipping, each weight is divided by the valid-token mean over the entire optimizer update (microbatch 8, accumulation 1; denominator floor $10^{-6}$). This yields 23.88 across seeds 43--45, versus 28.79 for \pgtm\ and 26.20 for Dense JSD.
+
+\subsection{Generated-Text Diagnostics}
+\label{app:text-diagnostics}
+Table~\ref{tab:output-artifacts} covers the same six paired-output runs. Answer markers are \texttt{\textbackslash boxed} or \texttt{\#\#\#\#}; code blocks contain a Markdown fence or \texttt{<code>}. Repeat-8 flags three consecutive copies of an eight-whitespace-token span. Flags may overlap and are computed separately from answer extraction.
+
+\begin{table}[h]
+\centering\footnotesize
+\setlength{\tabcolsep}{2.2pt}
+\caption{Generated-text diagnostics on seeds 43--45, averaged over seeds. Flags are percentages of 10,469 outputs per seed; WS tokens is mean whitespace-token count.}
+\label{tab:output-artifacts}
+\begin{tabular}{lrrrr}
+\toprule
+Method & No marker & Code block & Repeat-8 & WS tokens\\
+\midrule
+Dense JSD & 34.8 & 11.4 & 2.6 & 1260.5\\
+PGTM & 31.4 & 16.3 & 1.7 & 1060.8\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\end{document}

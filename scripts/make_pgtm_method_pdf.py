@@ -1,0 +1,42 @@
+import matplotlib.pyplot as plt
+from matplotlib.patches import FancyBboxPatch, FancyArrowPatch, Rectangle
+from pathlib import Path
+
+OUT=Path(r'D:\PGTM\PGTM_cloud_backup_20260909_light\paper_latest\paper\figures')
+plt.rcParams.update({'font.family':'DejaVu Serif','font.size':10,'mathtext.fontset':'stix'})
+ink='#263238'; muted='#607d8b'; blue='#0072b2'; orange='#e69f00'; teal='#009e73'; green='#66bb6a'
+fig,ax=plt.subplots(figsize=(11.5,5.0)); ax.set_xlim(0,1); ax.set_ylim(0,1); ax.axis('off')
+for x,w,c in [(0.02,.27,'#f7f8fa'),(.36,.27,'#fff7ed'),(.69,.29,'#eef7f2')]: ax.add_patch(Rectangle((x,.14),w,.73,fc=c,ec='none'))
+ax.text(.04,.90,'(A) On-policy rollout',weight='bold',fontsize=14,color=ink)
+ax.text(.38,.90,'(B) Paired teacher gap',weight='bold',fontsize=14,color=ink)
+ax.text(.71,.90,'(C) Selective distillation',weight='bold',fontsize=14,color=ink)
+def box(x,y,w,h,text,fc,ec='#cfd8dc',fs=11):
+    p=FancyBboxPatch((x,y),w,h,boxstyle='round,pad=.018,rounding_size=.025',fc=fc,ec=ec,lw=1.8); ax.add_patch(p)
+    ax.text(x+w/2,y+h/2,text,ha='center',va='center',fontsize=fs,color=ink)
+def ar(s,e,color,ls='-',rad=0):
+    p=FancyArrowPatch(s,e,arrowstyle='-|>',mutation_scale=15,lw=2.4,color=color,linestyle=ls,connectionstyle=f'arc3,rad={rad}',shrinkA=6,shrinkB=6); ax.add_patch(p)
+box(.055,.63,.20,.12,'Problem $x$','white',fs=13)
+box(.055,.39,.20,.14,'Student rollout\n$\\hat y_{1:T}$','#e3f2fd','#90caf9',13)
+ar((.155,.63),(.155,.53),blue)
+box(.385,.67,.20,.13,'Privileged teacher\n$q_t^c$','#ffe8cc','#f4a261',11)
+box(.385,.43,.20,.13,'Blind teacher\n$q_t^0$','white',fs=11)
+box(.385,.20,.20,.12,'$g_t=|\\log q_t^c(\\hat y_t)$\n$\\qquad-\\log q_t^0(\\hat y_t)|$','#fff3e0','#e69f00',9.4)
+ar((.255,.46),(.385,.73),muted,rad=.12)
+ar((.255,.43),(.385,.49),muted,ls='--',rad=-.05)
+ax.text(.31,.65,'same generated\ntokens',fontsize=8.7,color=muted,ha='center',rotation=22,bbox=dict(fc='white',ec='none',alpha=.85,pad=.2))
+ar((.485,.67),(.485,.33),orange)
+ar((.485,.43),(.485,.33),orange)
+box(.725,.60,.21,.13,'Gap-to-weight\n$w_t=1-e^{-g_t/\\tau}$','#e8f5e9','#66bb6a',10.5)
+box(.725,.36,.21,.14,'Weighted JSD\n$\\sum_t w_t\\,\\mathrm{JSD}_t$','white','#80cbc4',11)
+box(.725,.18,.21,.10,'Dense anchor / schedule','#f1f8e9','#9ccc65',10)
+ar((.585,.25),(.725,.67),teal,rad=.10)
+ar((.255,.43),(.725,.43),muted,ls='--',rad=-.08)
+ax.text(.64,.53,'gap-derived\nsoft weights',fontsize=8.7,color=teal,ha='center',rotation=24,bbox=dict(fc='#eef7f2',ec='none',alpha=.95,pad=.2))
+ar((.83,.60),(.83,.50),teal); ar((.83,.36),(.83,.29),teal)
+ax.plot([],[],color=muted,lw=2.4,label='solid: privileged teacher path')
+ax.plot([],[],color=muted,lw=2.4,ls='--',label='dashed: blind/reference path')
+ax.legend(loc='lower left',bbox_to_anchor=(.03,.002),frameon=False,fontsize=8.2,ncol=2)
+ax.text(.57,.085,'PGTM reallocates supervision within each generated solution; the student never receives privileged context.',ha='center',fontsize=9,color=muted)
+fig.savefig(OUT/'pgtm_method_overview_final.pdf',bbox_inches='tight')
+fig.savefig(OUT/'pgtm_method_overview_final.png',dpi=300,bbox_inches='tight')
+plt.close(fig)

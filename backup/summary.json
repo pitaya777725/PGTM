@@ -1,0 +1,12 @@
+{
+  "files": 3664,
+  "direct_files": 836,
+  "packed_file_paths": 2828,
+  "unique_packed_objects": 1451,
+  "original_MB": 11377.51,
+  "packed_MB": 482.14,
+  "direct_MB": 71.35,
+  "excluded_files": 117,
+  "excluded_MB": 8396.07,
+  "seconds": 83.3
+}

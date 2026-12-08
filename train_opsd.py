@@ -132,9 +132,15 @@ class NuminaOPSDCollator:
     The actual completions are generated during training_step and appended.
     """
 
-    def __init__(self, tokenizer, max_prompt_length: int = 1024):
+    def __init__(
+        self,
+        tokenizer,
+        max_prompt_length: int = 1024,
+        include_control_prompts: bool = False,
+    ):
         self.tokenizer = tokenizer
         self.max_prompt_length = max_prompt_length
+        self.include_control_prompts = include_control_prompts
         self.tokenizer.padding_side = "right"
 
     def _build_student_text(self, question: str) -> str:
@@ -173,6 +179,39 @@ class NuminaOPSDCollator:
             add_generation_prompt=True,
         )
 
+    def _reference_text(self, ground_truth: str | None, expert_cot: str | None) -> tuple[str, str]:
+        gt_text = (ground_truth or "").strip()
+        cot_text = (expert_cot or "").strip()
+        if gt_text:
+            return "Reference answer", gt_text
+        if cot_text:
+            return "Reference solution", cot_text
+        return "Reference answer", "No reference answer is available."
+
+    def _build_reference_only_text(self, ground_truth: str | None, expert_cot: str | None) -> str:
+        label, reference = self._reference_text(ground_truth, expert_cot)
+        user_msg = (
+            f"{label}:\n"
+            f"=== Begin ===\n{reference}\n=== End ===\n\n"
+            "Use the reference above as context and continue with a step-by-step "
+            "solution style. Put the final answer within \\boxed{}."
+        )
+        return self.tokenizer.apply_chat_template(
+            [{"role": "user", "content": user_msg}],
+            tokenize=False,
+            add_generation_prompt=True,
+        )
+
+    def _build_empty_control_text(self) -> str:
+        return self.tokenizer.apply_chat_template(
+            [{
+                "role": "user",
+                "content": "Solve the problem step by step and put the final answer within \\boxed{}.",
+            }],
+            tokenize=False,
+            add_generation_prompt=True,
+        )
+
     def __call__(self, features: list[dict]) -> dict:
         student_texts = [self._build_student_text(f["question"]) for f in features]
         teacher_texts = [
@@ -201,8 +240,14 @@ class NuminaOPSDCollator:
         s_ids, s_mask, s_lens = _tokenize_batch(student_texts)
         t_ids, t_mask, t_lens = _tokenize_batch(teacher_texts)
         b_ids, b_mask, b_lens = _tokenize_batch(blind_teacher_texts)
+        pass_rates = []
+        for f in features:
+            try:
+                pass_rates.append(float(f.get("pass_rate", float("nan"))))
+            except (TypeError, ValueError):
+                pass_rates.append(float("nan"))
 
-        return {
+        batch = {
             "student_prompts": s_ids,           # (B, S_max)
             "student_attn_mask": s_mask,
             "student_prompt_lengths": torch.tensor(s_lens),  # (B,) actual lengths
@@ -212,7 +257,30 @@ class NuminaOPSDCollator:
             "blind_teacher_prompts": b_ids,     # (B, B_max) - same as student
             "blind_teacher_attn_mask": b_mask,
             "blind_teacher_prompt_lengths": torch.tensor(b_lens),
+            "pass_rates": torch.tensor(pass_rates, dtype=torch.float32),
         }
+
+        if self.include_control_prompts:
+            reference_only_texts = [
+                self._build_reference_only_text(
+                    f.get("ground_truth", ""),
+                    f.get("expert_cot", ""),
+                )
+                for f in features
+            ]
+            empty_control_texts = [self._build_empty_control_text() for _ in features]
+            r_ids, r_mask, r_lens = _tokenize_batch(reference_only_texts)
+            e_ids, e_mask, e_lens = _tokenize_batch(empty_control_texts)
+            batch.update({
+                "reference_only_prompts": r_ids,
+                "reference_only_attn_mask": r_mask,
+                "reference_only_prompt_lengths": torch.tensor(r_lens),
+                "empty_control_prompts": e_ids,
+                "empty_control_attn_mask": e_mask,
+                "empty_control_prompt_lengths": torch.tensor(e_lens),
+            })
+
+        return batch
 
 
 # =============================================================================
@@ -439,10 +507,243 @@ def generate_completions(model, student_prompts, student_attn_mask,
     return comp_ids
 
 
-from ecsd.pgtm_v2 import pgtm_loss_v2, antisigned_loss
+from ecsd.pgtm_v2 import (
+    compute_gap_frontier_sample_weights,
+    fire_opd_loss,
+    pgtm_loss_v2,
+    purified_opsd_loss,
+    antisigned_loss,
+)
+from ecsd.pgtm_utils import pgtm_loss
 
 
-def opsd_training_step(model, batch, args, tokenizer, accelerator):
+def scheduled_pgtm_weights(args, global_step: int | None, total_steps: int | None) -> tuple[float, float]:
+    """Return (pgtm_weight, jsd_weight) for the current optimizer step."""
+    base_pgtm = float(getattr(args, "pgtm_weight", 1.0))
+    base_jsd = float(getattr(args, "pgtm_weight_jsd", 0.0))
+    schedule = getattr(args, "pgtm_schedule", "none")
+    if schedule == "none":
+        return base_pgtm, base_jsd
+
+    if global_step is None:
+        step = 0
+    else:
+        step = max(0, int(global_step) + 1)
+    horizon = int(getattr(args, "pgtm_schedule_steps", 0) or (total_steps or 1))
+    horizon = max(1, horizon)
+    progress = min(1.0, step / horizon)
+
+    start = getattr(args, "pgtm_weight_start", None)
+    start = base_pgtm if start is None else float(start)
+    end = float(getattr(args, "pgtm_weight_end", 0.0))
+
+    if schedule == "linear_decay":
+        pgtm_weight = start + (end - start) * progress
+    elif schedule == "cosine_decay":
+        cosine = 0.5 * (1.0 + math.cos(math.pi * progress))
+        pgtm_weight = end + (start - end) * cosine
+    elif schedule == "early_then_off":
+        pgtm_weight = start if progress < 1.0 else end
+    elif schedule == "linear_warmup":
+        pgtm_weight = start + (end - start) * progress
+    else:
+        raise ValueError(f"Unknown PGTM schedule: {schedule}")
+
+    return max(0.0, float(pgtm_weight)), base_jsd
+
+
+def build_pgtm_artifact_token_ids(tokenizer, gate: str):
+    """Build a conservative token-id taxonomy for PGTM artifact gating."""
+    if gate == "none":
+        return None
+
+    template_tokens = [
+        " ",
+        "\t",
+        "\n",
+        "\n\n",
+        "\\boxed",
+        "\\boxed{",
+        "boxed",
+        "{",
+        "}",
+        "####",
+        "```",
+        "```python",
+    ]
+    format_tokens = template_tokens + [
+        ".",
+        ",",
+        ":",
+        ";",
+        "[",
+        "]",
+        "(",
+        ")",
+    ]
+    candidates = template_tokens if gate == "template" else format_tokens
+    token_ids = set()
+
+    for text in candidates:
+        encoded = tokenizer.encode(text, add_special_tokens=False)
+        token_ids.update(int(token_id) for token_id in encoded)
+
+    for token_id in (tokenizer.eos_token_id, tokenizer.pad_token_id):
+        if token_id is not None:
+            token_ids.add(int(token_id))
+
+    if not token_ids:
+        return None
+    return sorted(token_ids)
+
+
+def compute_paced_sample_weights(
+    pass_rates: torch.Tensor,
+    alpha: float = 0.5,
+    beta: float = 0.5,
+    eps: float = 0.05,
+    norm: str = "none",
+    missing: str = "one",
+) -> torch.Tensor:
+    """Compute PACED-style sample weights from pass rates."""
+    if missing not in ("one", "error"):
+        raise ValueError(f"Unknown PACED missing policy: {missing}")
+    weights_dtype = pass_rates.dtype
+    pass_rates = pass_rates.float()
+    finite = torch.isfinite(pass_rates)
+    if not finite.all():
+        if missing == "error":
+            raise ValueError(
+                "PACED sample weighting requires finite pass_rate values. "
+                "Pass --difficulty_path with a pass_rate column or disable "
+                "--pgtm_sample_weighting paced."
+            )
+        pass_rates = torch.where(finite, pass_rates, torch.full_like(pass_rates, 0.5))
+
+    p_rate = pass_rates.clamp(0.0, 1.0)
+    weights = (p_rate + float(eps)).pow(float(alpha))
+    weights = weights * (1.0 - p_rate + float(eps)).pow(float(beta))
+    if not finite.all() and missing == "one":
+        weights = torch.where(finite, weights, torch.ones_like(weights))
+
+    if norm == "batch_mean":
+        weights = weights / weights.mean().clamp(min=1e-6)
+    elif norm != "none":
+        raise ValueError(f"Unknown PACED sample weight norm: {norm}")
+
+    return weights.to(dtype=weights_dtype)
+
+
+def _tensor_stats(values: torch.Tensor, prefix: str) -> dict:
+    """Return compact scalar stats for a 1D diagnostic tensor."""
+    if values.numel() == 0:
+        return {}
+    values = values.detach().float().reshape(-1)
+    qs = torch.quantile(
+        values,
+        torch.tensor([0.0, 0.1, 0.5, 0.9, 0.95, 1.0], device=values.device),
+    )
+    return {
+        f"{prefix}_mean": float(values.mean().item()),
+        f"{prefix}_std": float(values.std(unbiased=False).item()) if values.numel() > 1 else 0.0,
+        f"{prefix}_min": float(qs[0].item()),
+        f"{prefix}_p10": float(qs[1].item()),
+        f"{prefix}_p50": float(qs[2].item()),
+        f"{prefix}_p90": float(qs[3].item()),
+        f"{prefix}_p95": float(qs[4].item()),
+        f"{prefix}_max": float(qs[5].item()),
+    }
+
+
+def _ess_ratio(values: torch.Tensor) -> float | None:
+    """Effective sample size divided by N for non-negative weights."""
+    if values.numel() == 0:
+        return None
+    values = values.detach().float().reshape(-1)
+    denom = values.pow(2).sum().clamp(min=1e-12)
+    ess = values.sum().pow(2) / denom
+    return float((ess / max(values.numel(), 1)).item())
+
+
+def summarize_pgtm_training_diagnostics(
+    gaps: torch.Tensor | None,
+    token_weights: torch.Tensor | None,
+    labels: torch.Tensor,
+    comp_ids: torch.Tensor,
+    sample_weights: torch.Tensor | None,
+    pad_id: int | None,
+) -> dict:
+    """Summarize PGTM batch diagnostics without keeping graph tensors alive."""
+    if gaps is None or token_weights is None:
+        return {}
+
+    mask = labels != -100
+    valid = mask.to(dtype=token_weights.dtype)
+    token_count = valid.sum(dim=-1).clamp(min=1.0)
+    gap_mass = (gaps.detach() * valid).sum(dim=-1) / token_count
+    weight_mass = (token_weights.detach() * valid).sum(dim=-1) / token_count
+    valid_gaps = gaps.detach()[mask]
+    valid_weights = token_weights.detach()[mask]
+
+    if sample_weights is None:
+        sample_weights = torch.ones_like(gap_mass)
+    sample_weights = sample_weights.detach().to(device=gap_mass.device, dtype=gap_mass.dtype)
+
+    if pad_id is None:
+        completion_lengths = torch.full_like(gap_mass, comp_ids.shape[1], dtype=torch.float)
+    else:
+        completion_lengths = (comp_ids != pad_id).sum(dim=-1).float()
+
+    stats = {
+        "batch_size": int(labels.shape[0]),
+        "valid_tokens": int(mask.sum().item()),
+        "avg_completion_length": float(completion_lengths.mean().item()),
+        "token_weight_ess_ratio": _ess_ratio(valid_weights),
+        "sample_weight_ess_ratio": _ess_ratio(sample_weights),
+    }
+    stats.update(_tensor_stats(gap_mass, "gap_mass"))
+    stats.update(_tensor_stats(weight_mass, "token_weight_mass"))
+    stats.update(_tensor_stats(valid_gaps, "token_gap"))
+    stats.update(_tensor_stats(valid_weights, "token_weight"))
+    stats.update(_tensor_stats(sample_weights, "sample_weight"))
+    return stats
+
+
+def merge_diagnostic_summaries(items: list[dict]) -> dict:
+    """Average scalar diagnostics across gradient-accumulation micro-batches."""
+    items = [item for item in items if item]
+    if not items:
+        return {}
+    keys = sorted({key for item in items for key in item})
+    merged = {"micro_batches": len(items)}
+    for key in keys:
+        vals = [item[key] for item in items if item.get(key) is not None]
+        if not vals:
+            continue
+        if key in {"batch_size", "valid_tokens"}:
+            merged[key] = int(sum(vals))
+        else:
+            merged[key] = float(sum(float(v) for v in vals) / len(vals))
+    return merged
+
+
+def append_jsonl(path: str, row: dict) -> None:
+    out = Path(path)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    with out.open("a", encoding="utf-8") as f:
+        f.write(json.dumps(row, ensure_ascii=False, sort_keys=True) + "\n")
+
+
+def opsd_training_step(
+    model,
+    batch,
+    args,
+    tokenizer,
+    accelerator,
+    global_step: int | None = None,
+    total_steps: int | None = None,
+    return_diagnostics: bool = False,
+):
     """
     Full OPSD training step (with optional PGTM support):
       1. Generate student on-policy completion (no grad)
@@ -472,6 +773,16 @@ def opsd_training_step(model, batch, args, tokenizer, accelerator):
     s_prompt = batch["student_prompts"]   # (B, S)
     t_prompt = batch["teacher_prompts"]   # (B, T)
     b_prompt = batch.get("blind_teacher_prompts", s_prompt) # (B, B)
+    pgtm_gap_metric = getattr(args, 'pgtm_gap_metric', 'abs_kl')
+    pgtm_loss_type = getattr(args, 'pgtm_loss_type', 'pgtm')
+    needs_control_teacher = (
+        getattr(args, 'use_purified_opsd', False)
+        or (
+            getattr(args, 'pgtm_v2', False)
+            and pgtm_loss_type in ('pgtm', 'combined', 'jsd_gap_scale')
+            and pgtm_gap_metric in ('purified_subtract', 'question_conditioned')
+        )
+    )
 
     # [student_prompt | completion]
     s_full = torch.cat([s_prompt, comp_ids], dim=1)
@@ -484,6 +795,14 @@ def opsd_training_step(model, batch, args, tokenizer, accelerator):
     # [blind_teacher_prompt | completion]
     b_full = torch.cat([b_prompt, comp_ids], dim=1)
     b_attn = (b_full != pad_id).long() if pad_id is not None else torch.ones_like(b_full)
+
+    if needs_control_teacher:
+        r_prompt = batch["reference_only_prompts"]
+        e_prompt = batch["empty_control_prompts"]
+        r_full = torch.cat([r_prompt, comp_ids], dim=1)
+        e_full = torch.cat([e_prompt, comp_ids], dim=1)
+        r_attn = (r_full != pad_id).long() if pad_id is not None else torch.ones_like(r_full)
+        e_attn = (e_full != pad_id).long() if pad_id is not None else torch.ones_like(e_full)
 
     # Labels: -100 for prompt + padding, actual ids for completion
     labels = s_full.clone()
@@ -509,24 +828,128 @@ def opsd_training_step(model, batch, args, tokenizer, accelerator):
         t_logits = t_out.logits[:, t_prompt.shape[1] - 1: -1, :]  # (B, comp_len, V)
         del t_out
 
+        r_logits, e_logits = None, None
+        if needs_control_teacher:
+            # Reference-only and empty-control teachers support Purified OPSD.
+            r_out = model(input_ids=r_full, attention_mask=r_attn)
+            r_logits = r_out.logits[:, r_prompt.shape[1] - 1: -1, :]
+            del r_out
+
+            e_out = model(input_ids=e_full, attention_mask=e_attn)
+            e_logits = e_out.logits[:, e_prompt.shape[1] - 1: -1, :]
+            del e_out
+
     # ── Phase 5: Loss computation ───────────────────────────────────────────
     comp_labels = labels[:, s_prompt.shape[1]:]   # (B, comp_len)
     
     # PGTM v2 (Enhanced)
     if getattr(args, 'pgtm_v2', False):
-        loss, _, _ = pgtm_loss_v2(
+        pgtm_weight, jsd_weight = scheduled_pgtm_weights(args, global_step, total_steps)
+        artifact_gate = getattr(args, 'pgtm_artifact_gate', 'none')
+        artifact_token_ids = None
+        if artifact_gate != 'none':
+            if not hasattr(args, '_pgtm_artifact_token_ids'):
+                args._pgtm_artifact_token_ids = build_pgtm_artifact_token_ids(tokenizer, artifact_gate)
+            cached_ids = args._pgtm_artifact_token_ids
+            if cached_ids:
+                artifact_token_ids = torch.tensor(cached_ids, device=comp_labels.device, dtype=comp_labels.dtype)
+        sample_weights = None
+        if getattr(args, 'pgtm_sample_weighting', 'none') == 'paced':
+            sample_weights = compute_paced_sample_weights(
+                batch["pass_rates"].to(device=comp_labels.device),
+                alpha=getattr(args, 'pgtm_sample_alpha', 0.5),
+                beta=getattr(args, 'pgtm_sample_beta', 0.5),
+                eps=getattr(args, 'pgtm_sample_eps', 0.05),
+                norm=getattr(args, 'pgtm_sample_weight_norm', 'none'),
+                missing=getattr(args, 'pgtm_sample_missing', 'one'),
+            )
+        elif getattr(args, 'pgtm_sample_weighting', 'none') not in ('none', 'gap_frontier'):
+            raise ValueError(f"Unknown PGTM sample weighting: {args.pgtm_sample_weighting}")
+        loss, gaps, token_weights = pgtm_loss_v2(
             student_logits=s_logits,
             teacher_hint_logits=t_logits,
             teacher_blind_logits=b_logits,
+            teacher_ref_logits=r_logits,
+            teacher_empty_logits=e_logits,
             labels=comp_labels,
-            gap_metric=getattr(args, 'pgtm_gap_metric', 'abs_kl'),
+            gap_metric=pgtm_gap_metric,
             weight_mode=getattr(args, 'pgtm_weight_mode', 'exp_saturate'),
             tau=getattr(args, 'pgtm_tau', 1.0),
             token_clip=args.jsd_token_clip,
             loss_type=getattr(args, 'pgtm_loss_type', 'pgtm'),
-            pgtm_weight=1.0,
-            jsd_weight=getattr(args, 'pgtm_weight_jsd', 0.0),
+            pgtm_weight=pgtm_weight,
+            jsd_weight=jsd_weight,
+            weight_norm=getattr(args, 'pgtm_weight_norm', 'none'),
+            artifact_gate=artifact_gate,
+            artifact_token_ids=artifact_token_ids,
+            artifact_weight=getattr(args, 'pgtm_artifact_weight', 1.0),
+            weight_floor=getattr(args, 'pgtm_weight_floor', 0.0),
+            sample_weights=sample_weights,
+            sample_weighting=getattr(args, 'pgtm_sample_weighting', 'none'),
+            gap_frontier_center=getattr(args, 'pgtm_gap_frontier_center', 0.35),
+            gap_frontier_width=getattr(args, 'pgtm_gap_frontier_width', 0.20),
+            gap_frontier_min_weight=getattr(args, 'pgtm_gap_frontier_min_weight', 0.25),
+            gap_frontier_norm=getattr(args, 'pgtm_gap_frontier_norm', 'batch_mean'),
+            purification_lambda=getattr(args, 'purification_lambda', 1.0),
+            permute_weights_within_completion=getattr(args, 'pgtm_permute_weights_within_completion', False),
         )
+        if return_diagnostics:
+            diag_sample_weights = sample_weights
+            if getattr(args, 'pgtm_sample_weighting', 'none') == 'gap_frontier' and token_weights is not None:
+                diag_sample_weights = compute_gap_frontier_sample_weights(
+                    token_weights.detach(),
+                    comp_labels != -100,
+                    center=getattr(args, 'pgtm_gap_frontier_center', 0.35),
+                    width=getattr(args, 'pgtm_gap_frontier_width', 0.20),
+                    min_weight=getattr(args, 'pgtm_gap_frontier_min_weight', 0.25),
+                    norm=getattr(args, 'pgtm_gap_frontier_norm', 'batch_mean'),
+                )
+            diagnostics = summarize_pgtm_training_diagnostics(
+                gaps,
+                token_weights,
+                comp_labels,
+                comp_ids,
+                diag_sample_weights,
+                pad_id,
+            )
+    elif getattr(args, 'use_purified_opsd', False):
+        if r_logits is None or e_logits is None:
+            raise ValueError("Purified OPSD requires reference-only and empty-control teacher logits")
+        loss = purified_opsd_loss(
+            student_logits=s_logits,
+            teacher_hint_logits=t_logits,
+            teacher_blind_logits=b_logits,
+            teacher_ref_logits=r_logits,
+            teacher_empty_logits=e_logits,
+            labels=comp_labels,
+            mode=getattr(args, 'purified_opsd_mode', 'subtract'),
+            purification_lambda=getattr(args, 'purification_lambda', 1.0),
+            beta=args.beta,
+            token_clip=args.jsd_token_clip,
+        )
+    elif getattr(args, 'use_fire_opd', False):
+        loss, token_weights, sample_weights = fire_opd_loss(
+            student_logits=s_logits,
+            teacher_logits=t_logits,
+            labels=comp_labels,
+            token_weight_mode=getattr(args, 'fire_token_weight_mode', 'teacher_confidence'),
+            token_alpha=getattr(args, 'fire_token_alpha', 1.0),
+            token_weight_norm=getattr(args, 'fire_token_weight_norm', 'valid_mean'),
+            min_teacher_logprob=getattr(args, 'fire_min_teacher_logprob', float("-inf")),
+            keep_top_quantile=getattr(args, 'fire_keep_top_quantile', 0.0),
+            filter_weight=getattr(args, 'fire_filter_weight', 0.0),
+            beta=args.beta,
+            token_clip=args.jsd_token_clip,
+        )
+        if return_diagnostics:
+            diagnostics = summarize_pgtm_training_diagnostics(
+                None,
+                token_weights,
+                comp_labels,
+                comp_ids,
+                sample_weights,
+                pad_id,
+            )
     elif getattr(args, 'use_antisigned', False):
         loss = antisigned_loss(
             student_logits=s_logits,
@@ -557,7 +980,13 @@ def opsd_training_step(model, batch, args, tokenizer, accelerator):
         )
 
     del s_logits, t_logits, b_logits
+    if r_logits is not None:
+        del r_logits
+    if e_logits is not None:
+        del e_logits
     torch.cuda.empty_cache()
+    if return_diagnostics:
+        return loss, diagnostics if 'diagnostics' in locals() else {}
     return loss
 
 
@@ -613,16 +1042,69 @@ def parse_args():
 
     # PGTM v2 (Enhanced options)
     p.add_argument("--pgtm_v2", action="store_true", help="Enable enhanced PGTM v2")
-    p.add_argument("--pgtm_gap_metric", type=str, default="abs_kl", choices=["abs_kl","kl_div","js_div","maxprob_shift"], help="Gap metric")
+    p.add_argument(
+        "--pgtm_gap_metric",
+        type=str,
+        default="abs_kl",
+        choices=[
+            "abs_kl",
+            "kl_div",
+            "js_div",
+            "maxprob_shift",
+            "purified_subtract",
+            "question_conditioned",
+        ],
+        help="Gap metric",
+    )
     p.add_argument("--pgtm_weight_mode", type=str, default="exp_saturate", choices=["linear","exp_saturate","sigmoid","topk","rank","norm"], help="Weight function")
-    p.add_argument("--pgtm_loss_type", type=str, default="pgtm", choices=["pgtm","jsd","combined"], help="Loss type")
+    p.add_argument("--pgtm_loss_type", type=str, default="pgtm", choices=["pgtm","jsd","combined","jsd_gap_scale"], help="Loss type")
+    p.add_argument("--pgtm_weight", type=float, default=1.0, help="PGTM coeff for PGTM/combined loss")
     p.add_argument("--pgtm_weight_jsd", type=float, default=0.0, help="JSD coeff for combined loss")
+    p.add_argument("--pgtm_weight_norm", type=str, default="none", choices=["none","valid_mean","batch_mean"], help="Normalize mapped PGTM weights over valid tokens")
+    p.add_argument("--pgtm_artifact_gate", type=str, default="none", choices=["none","template","format"], help="Downweight known formatting/template artifact tokens in PGTM weights")
+    p.add_argument("--pgtm_artifact_weight", type=float, default=1.0, help="Multiplier for artifact-token PGTM weights when artifact gate is enabled")
+    p.add_argument("--pgtm_weight_floor", type=float, default=0.0, help="Minimum PGTM token weight, giving low-gap tokens a dense JSD floor without adding a separate combined term")
+    p.add_argument("--pgtm_permute_weights_within_completion", action="store_true", help="Permute final PGTM weights within each completion as a position-control ablation")
+    p.add_argument("--pgtm_sample_weighting", type=str, default="none", choices=["none","paced","gap_frontier"], help="Optional sample-level weighting multiplied into PGTM token loss")
+    p.add_argument("--pgtm_sample_alpha", type=float, default=0.5, help="PACED sample weight alpha for (p+eps)^alpha")
+    p.add_argument("--pgtm_sample_beta", type=float, default=0.5, help="PACED sample weight beta for (1-p+eps)^beta")
+    p.add_argument("--pgtm_sample_eps", type=float, default=0.05, help="PACED sample weight epsilon")
+    p.add_argument("--pgtm_sample_weight_norm", type=str, default="none", choices=["none","batch_mean"], help="Optional normalization for PACED sample weights")
+    p.add_argument("--pgtm_sample_missing", type=str, default="one", choices=["one","error"], help="How PACED handles missing pass_rate values")
+    p.add_argument("--pgtm_gap_frontier_center", type=float, default=0.35, help="Gap-Frontier PGTM center for per-sample privileged-gap mass")
+    p.add_argument("--pgtm_gap_frontier_width", type=float, default=0.20, help="Gap-Frontier PGTM Gaussian bandwidth")
+    p.add_argument("--pgtm_gap_frontier_min_weight", type=float, default=0.25, help="Gap-Frontier PGTM lower bound before normalization")
+    p.add_argument("--pgtm_gap_frontier_norm", type=str, default="batch_mean", choices=["none","batch_mean"], help="Optional normalization for Gap-Frontier sample weights")
+    p.add_argument("--purification_lambda", type=float, default=1.0, help="Reference-only control strength for purified OPSD/PGTM")
+    p.add_argument("--use_purified_opsd", action="store_true", help="Use Purified OPSD baseline with a reference-only control teacher")
+    p.add_argument("--purified_opsd_mode", type=str, default="subtract", choices=["subtract","question_conditioned"], help="Purified OPSD target construction")
+    p.add_argument("--use_fire_opd", action="store_true", help="Use FiRe-OPD baseline: trajectory filter plus token soft reweighting")
+    p.add_argument("--fire_token_weight_mode", type=str, default="teacher_confidence", choices=["none","teacher_confidence","confidence_gap"], help="FiRe token weighting rule")
+    p.add_argument("--fire_token_alpha", type=float, default=1.0, help="FiRe token weight exponent")
+    p.add_argument("--fire_token_weight_norm", type=str, default="valid_mean", choices=["none","valid_mean","batch_mean"], help="FiRe token weight normalization")
+    p.add_argument("--fire_min_teacher_logprob", type=float, default=float("-inf"), help="Drop trajectories below this average teacher target log-prob")
+    p.add_argument("--fire_keep_top_quantile", type=float, default=0.0, help="Keep only this top-quality fraction per batch when >0")
+    p.add_argument("--fire_filter_weight", type=float, default=0.0, help="Residual weight for FiRe-filtered trajectories")
+    p.add_argument(
+        "--pgtm_schedule",
+        type=str,
+        default="none",
+        choices=["none", "linear_decay", "cosine_decay", "early_then_off", "linear_warmup"],
+        help="Schedule for the PGTM coeff; use with combined loss to make PGTM an auxiliary loss",
+    )
+    p.add_argument("--pgtm_schedule_steps", type=int, default=0, help="Schedule horizon; 0 means total training steps")
+    p.add_argument("--pgtm_weight_start", type=float, default=None, help="Scheduled PGTM start coeff; default uses --pgtm_weight")
+    p.add_argument("--pgtm_weight_end", type=float, default=0.0, help="Scheduled PGTM final coeff")
     p.add_argument("--use_antisigned", action="store_true", help="Use AntiSD signed baseline")
     # Logging / saving
     p.add_argument("--save_steps", type=int, default=50)
     p.add_argument("--logging_steps", type=int, default=5)
     p.add_argument("--eval_steps", type=int, default=50)
     p.add_argument("--seed", type=int, default=42)
+    p.add_argument("--pgtm_log_path", type=str, default="",
+                   help="Optional JSONL path for PGTM training diagnostics")
+    p.add_argument("--pgtm_log_every", type=int, default=1,
+                   help="Write PGTM diagnostics every N optimizer steps when --pgtm_log_path is set")
 
     # Curriculum learning
     p.add_argument("--difficulty_path", type=str, default=None,
@@ -709,7 +1191,19 @@ def main():
     train_dataset = CurriculumDataset(train_records, difficulty=difficulty_df)
     eval_dataset = CurriculumDataset(eval_records, difficulty=difficulty_df)
 
-    collator = NuminaOPSDCollator(tokenizer, max_prompt_length=args.max_prompt_length)
+    include_control_prompts = (
+        getattr(args, "use_purified_opsd", False)
+        or (
+            getattr(args, "pgtm_v2", False)
+            and getattr(args, "pgtm_loss_type", "pgtm") in {"pgtm", "combined", "jsd_gap_scale"}
+            and getattr(args, "pgtm_gap_metric", "abs_kl") in {"purified_subtract", "question_conditioned"}
+        )
+    )
+    collator = NuminaOPSDCollator(
+        tokenizer,
+        max_prompt_length=args.max_prompt_length,
+        include_control_prompts=include_control_prompts,
+    )
 
     # Curriculum stages
     stages: list[CurriculumStage] = []
@@ -790,6 +1284,8 @@ def main():
     # ── Training loop ────────────────────────────────────────────────────────
     global_step = 0
     best_eval_loss = float("inf")
+    pgtm_diag_buffer = []
+    pgtm_log_enabled = bool(getattr(args, "pgtm_log_path", ""))
 
     for epoch in range(args.num_train_epochs):
         if args.max_steps > 0 and global_step >= args.max_steps:
@@ -798,17 +1294,35 @@ def main():
         model.train()
         accum_loss = 0.0
         step_start = time.time()
+        last_grad_norm = None
+        last_grad_clip_applied = None
 
         for micro_step, batch in enumerate(train_loader):
             if args.max_steps > 0 and global_step >= args.max_steps:
                 break
 
             with accelerator.accumulate(model):
-                loss = opsd_training_step(model, batch, args, tokenizer, accelerator)
+                if pgtm_log_enabled:
+                    loss, pgtm_diag = opsd_training_step(
+                        model, batch, args, tokenizer, accelerator,
+                        global_step=global_step,
+                        total_steps=total_steps,
+                        return_diagnostics=True,
+                    )
+                    if pgtm_diag:
+                        pgtm_diag_buffer.append(pgtm_diag)
+                else:
+                    loss = opsd_training_step(
+                        model, batch, args, tokenizer, accelerator,
+                        global_step=global_step,
+                        total_steps=total_steps,
+                    )
                 accelerator.backward(loss)
 
                 if accelerator.sync_gradients:
-                    accelerator.clip_grad_norm_(model.parameters(), args.max_grad_norm)
+                    grad_norm = accelerator.clip_grad_norm_(model.parameters(), args.max_grad_norm)
+                    last_grad_norm = float(grad_norm.item() if hasattr(grad_norm, "item") else grad_norm)
+                    last_grad_clip_applied = bool(last_grad_norm > args.max_grad_norm)
 
                 optimizer.step()
                 scheduler.step()
@@ -821,21 +1335,51 @@ def main():
                 global_step += 1
                 avg_loss = accum_loss / args.gradient_accumulation_steps
                 accum_loss = 0.0
+                step_diag_summary = merge_diagnostic_summaries(pgtm_diag_buffer)
+                pgtm_diag_buffer = []
+                if (
+                    pgtm_log_enabled
+                    and step_diag_summary
+                    and accelerator.is_main_process
+                    and global_step % max(1, args.pgtm_log_every) == 0
+                ):
+                    lr_now = scheduler.get_last_lr()[0]
+                    pgtm_w, jsd_w = scheduled_pgtm_weights(args, global_step - 1, total_steps)
+                    append_jsonl(args.pgtm_log_path, {
+                        "step": global_step,
+                        "epoch": epoch + micro_step / len(train_loader),
+                        "loss": float(avg_loss),
+                        "lr": float(lr_now),
+                        "pgtm_weight": float(pgtm_w),
+                        "jsd_weight": float(jsd_w),
+                        "run_name": args.run_name,
+                        "grad_norm_preclip": last_grad_norm,
+                        "grad_clip_applied": last_grad_clip_applied,
+                        **step_diag_summary,
+                    })
 
                 if global_step % args.logging_steps == 0:
                     elapsed = time.time() - step_start
                     lr_now = scheduler.get_last_lr()[0]
+                    pgtm_w, jsd_w = scheduled_pgtm_weights(args, global_step - 1, total_steps)
                     accelerator.print(
                         f"  [step {global_step:5d}/{total_steps}] "
                         f"loss={avg_loss:.4f}  lr={lr_now:.2e}  "
+                        f"pgtm_w={pgtm_w:.3f}  jsd_w={jsd_w:.3f}  "
                         f"t={elapsed:.1f}s"
                     )
                     if use_wandb:
-                        accelerator.log({
+                        log_payload = {
                             "train/loss": avg_loss,
                             "train/lr": lr_now,
+                            "train/pgtm_weight": pgtm_w,
+                            "train/jsd_weight": jsd_w,
                             "train/epoch": epoch + micro_step / len(train_loader),
-                        }, step=global_step)
+                        }
+                        for key, value in step_diag_summary.items():
+                            if isinstance(value, (int, float)):
+                                log_payload[f"pgtm_diag/{key}"] = value
+                        accelerator.log(log_payload, step=global_step)
                     step_start = time.time()
 
                 # ── Eval ──────────────────────────────────────────────────
@@ -845,7 +1389,9 @@ def main():
                     with torch.no_grad():
                         for eval_batch in eval_loader:
                             el = opsd_training_step(
-                                model, eval_batch, args, tokenizer, accelerator
+                                model, eval_batch, args, tokenizer, accelerator,
+                                global_step=global_step - 1,
+                                total_steps=total_steps,
                             )
                             eval_losses.append(el.item())
                     eval_loss = sum(eval_losses) / max(len(eval_losses), 1)

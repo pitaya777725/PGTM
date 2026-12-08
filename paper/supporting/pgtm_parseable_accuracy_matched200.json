@@ -1,0 +1,500 @@
+{
+  "ablation_baseline_jsd_seed43": {
+    "benchmarks": [
+      {
+        "benchmark": "college_math",
+        "total": 2818,
+        "correct": 903,
+        "parsed_wrong": 1039,
+        "unparseable": 876,
+        "parseable": 1942,
+        "overall_accuracy": 32.04400283889283,
+        "parseable_rate": 68.91412349183818,
+        "parseable_conditional_accuracy": 46.49845520082389
+      },
+      {
+        "benchmark": "gaokao2023en",
+        "total": 385,
+        "correct": 99,
+        "parsed_wrong": 109,
+        "unparseable": 177,
+        "parseable": 208,
+        "overall_accuracy": 25.714285714285715,
+        "parseable_rate": 54.02597402597402,
+        "parseable_conditional_accuracy": 47.59615384615385
+      },
+      {
+        "benchmark": "gsm8k",
+        "total": 1319,
+        "correct": 441,
+        "parsed_wrong": 145,
+        "unparseable": 733,
+        "parseable": 586,
+        "overall_accuracy": 33.434420015163,
+        "parseable_rate": 44.4275966641395,
+        "parseable_conditional_accuracy": 75.25597269624573
+      },
+      {
+        "benchmark": "math",
+        "total": 5000,
+        "correct": 1931,
+        "parsed_wrong": 1095,
+        "unparseable": 1974,
+        "parseable": 3026,
+        "overall_accuracy": 38.62,
+        "parseable_rate": 60.52,
+        "parseable_conditional_accuracy": 63.81361533377396
+      },
+      {
+        "benchmark": "minerva_math",
+        "total": 272,
+        "correct": 21,
+        "parsed_wrong": 60,
+        "unparseable": 191,
+        "parseable": 81,
+        "overall_accuracy": 7.720588235294118,
+        "parseable_rate": 29.779411764705884,
+        "parseable_conditional_accuracy": 25.925925925925927
+      },
+      {
+        "benchmark": "olympiadbench",
+        "total": 675,
+        "correct": 113,
+        "parsed_wrong": 290,
+        "unparseable": 272,
+        "parseable": 403,
+        "overall_accuracy": 16.74074074074074,
+        "parseable_rate": 59.7037037037037,
+        "parseable_conditional_accuracy": 28.03970223325062
+      }
+    ],
+    "summary": {
+      "benchmark": "pooled",
+      "total": 10469,
+      "correct": 3508,
+      "parsed_wrong": 2738,
+      "unparseable": 4223,
+      "parseable": 6246,
+      "overall_accuracy": 33.50845352946795,
+      "parseable_rate": 59.66185882128188,
+      "parseable_conditional_accuracy": 56.16394492475184,
+      "macro_overall_accuracy": 25.7123395907294,
+      "macro_parseable_conditional_accuracy": 47.85497087269567
+    }
+  },
+  "ablation_baseline_jsd_seed44": {
+    "benchmarks": [
+      {
+        "benchmark": "college_math",
+        "total": 2818,
+        "correct": 790,
+        "parsed_wrong": 930,
+        "unparseable": 1098,
+        "parseable": 1720,
+        "overall_accuracy": 28.03406671398155,
+        "parseable_rate": 61.036195883605394,
+        "parseable_conditional_accuracy": 45.93023255813954
+      },
+      {
+        "benchmark": "gaokao2023en",
+        "total": 385,
+        "correct": 87,
+        "parsed_wrong": 108,
+        "unparseable": 190,
+        "parseable": 195,
+        "overall_accuracy": 22.5974025974026,
+        "parseable_rate": 50.64935064935065,
+        "parseable_conditional_accuracy": 44.61538461538461
+      },
+      {
+        "benchmark": "gsm8k",
+        "total": 1319,
+        "correct": 368,
+        "parsed_wrong": 135,
+        "unparseable": 816,
+        "parseable": 503,
+        "overall_accuracy": 27.899924184988627,
+        "parseable_rate": 38.13495072024261,
+        "parseable_conditional_accuracy": 73.1610337972167
+      },
+      {
+        "benchmark": "math",
+        "total": 5000,
+        "correct": 1651,
+        "parsed_wrong": 1039,
+        "unparseable": 2310,
+        "parseable": 2690,
+        "overall_accuracy": 33.02,
+        "parseable_rate": 53.8,
+        "parseable_conditional_accuracy": 61.37546468401487
+      },
+      {
+        "benchmark": "minerva_math",
+        "total": 272,
+        "correct": 17,
+        "parsed_wrong": 50,
+        "unparseable": 205,
+        "parseable": 67,
+        "overall_accuracy": 6.25,
+        "parseable_rate": 24.63235294117647,
+        "parseable_conditional_accuracy": 25.37313432835821
+      },
+      {
+        "benchmark": "olympiadbench",
+        "total": 675,
+        "correct": 101,
+        "parsed_wrong": 265,
+        "unparseable": 309,
+        "parseable": 366,
+        "overall_accuracy": 14.962962962962964,
+        "parseable_rate": 54.22222222222222,
+        "parseable_conditional_accuracy": 27.595628415300546
+      }
+    ],
+    "summary": {
+      "benchmark": "pooled",
+      "total": 10469,
+      "correct": 3014,
+      "parsed_wrong": 2527,
+      "unparseable": 4928,
+      "parseable": 5541,
+      "overall_accuracy": 28.789760244531475,
+      "parseable_rate": 52.92769127901423,
+      "parseable_conditional_accuracy": 54.39451362569933,
+      "macro_overall_accuracy": 22.127392743222625,
+      "macro_parseable_conditional_accuracy": 46.34181306640241
+    }
+  },
+  "ablation_baseline_jsd_seed45": {
+    "benchmarks": [
+      {
+        "benchmark": "college_math",
+        "total": 2818,
+        "correct": 808,
+        "parsed_wrong": 936,
+        "unparseable": 1074,
+        "parseable": 1744,
+        "overall_accuracy": 28.672817601135556,
+        "parseable_rate": 61.88786373314407,
+        "parseable_conditional_accuracy": 46.330275229357795
+      },
+      {
+        "benchmark": "gaokao2023en",
+        "total": 385,
+        "correct": 103,
+        "parsed_wrong": 99,
+        "unparseable": 183,
+        "parseable": 202,
+        "overall_accuracy": 26.753246753246753,
+        "parseable_rate": 52.467532467532465,
+        "parseable_conditional_accuracy": 50.99009900990099
+      },
+      {
+        "benchmark": "gsm8k",
+        "total": 1319,
+        "correct": 374,
+        "parsed_wrong": 139,
+        "unparseable": 806,
+        "parseable": 513,
+        "overall_accuracy": 28.354814253222138,
+        "parseable_rate": 38.89310083396513,
+        "parseable_conditional_accuracy": 72.90448343079922
+      },
+      {
+        "benchmark": "math",
+        "total": 5000,
+        "correct": 1790,
+        "parsed_wrong": 1021,
+        "unparseable": 2189,
+        "parseable": 2811,
+        "overall_accuracy": 35.8,
+        "parseable_rate": 56.22,
+        "parseable_conditional_accuracy": 63.67840626111704
+      },
+      {
+        "benchmark": "minerva_math",
+        "total": 272,
+        "correct": 22,
+        "parsed_wrong": 59,
+        "unparseable": 191,
+        "parseable": 81,
+        "overall_accuracy": 8.088235294117647,
+        "parseable_rate": 29.779411764705884,
+        "parseable_conditional_accuracy": 27.160493827160494
+      },
+      {
+        "benchmark": "olympiadbench",
+        "total": 675,
+        "correct": 100,
+        "parsed_wrong": 275,
+        "unparseable": 300,
+        "parseable": 375,
+        "overall_accuracy": 14.814814814814815,
+        "parseable_rate": 55.55555555555556,
+        "parseable_conditional_accuracy": 26.666666666666668
+      }
+    ],
+    "summary": {
+      "benchmark": "pooled",
+      "total": 10469,
+      "correct": 3197,
+      "parsed_wrong": 2529,
+      "unparseable": 4743,
+      "parseable": 5726,
+      "overall_accuracy": 30.537778202311586,
+      "parseable_rate": 54.69481325819085,
+      "parseable_conditional_accuracy": 55.83304226336011,
+      "macro_overall_accuracy": 23.74732145275615,
+      "macro_parseable_conditional_accuracy": 47.955070737500364
+    }
+  },
+  "ablation_pgtm_weighted_seed43": {
+    "benchmarks": [
+      {
+        "benchmark": "college_math",
+        "total": 2818,
+        "correct": 947,
+        "parsed_wrong": 1158,
+        "unparseable": 713,
+        "parseable": 2105,
+        "overall_accuracy": 33.60539389638041,
+        "parseable_rate": 74.69836763662171,
+        "parseable_conditional_accuracy": 44.98812351543943
+      },
+      {
+        "benchmark": "gaokao2023en",
+        "total": 385,
+        "correct": 127,
+        "parsed_wrong": 131,
+        "unparseable": 127,
+        "parseable": 258,
+        "overall_accuracy": 32.98701298701299,
+        "parseable_rate": 67.01298701298701,
+        "parseable_conditional_accuracy": 49.224806201550386
+      },
+      {
+        "benchmark": "gsm8k",
+        "total": 1319,
+        "correct": 523,
+        "parsed_wrong": 197,
+        "unparseable": 599,
+        "parseable": 720,
+        "overall_accuracy": 39.65125094768764,
+        "parseable_rate": 54.58680818802123,
+        "parseable_conditional_accuracy": 72.63888888888889
+      },
+      {
+        "benchmark": "math",
+        "total": 5000,
+        "correct": 2242,
+        "parsed_wrong": 1330,
+        "unparseable": 1428,
+        "parseable": 3572,
+        "overall_accuracy": 44.84,
+        "parseable_rate": 71.44,
+        "parseable_conditional_accuracy": 62.765957446808514
+      },
+      {
+        "benchmark": "minerva_math",
+        "total": 272,
+        "correct": 30,
+        "parsed_wrong": 68,
+        "unparseable": 174,
+        "parseable": 98,
+        "overall_accuracy": 11.029411764705882,
+        "parseable_rate": 36.029411764705884,
+        "parseable_conditional_accuracy": 30.612244897959183
+      },
+      {
+        "benchmark": "olympiadbench",
+        "total": 675,
+        "correct": 128,
+        "parsed_wrong": 333,
+        "unparseable": 214,
+        "parseable": 461,
+        "overall_accuracy": 18.962962962962962,
+        "parseable_rate": 68.29629629629629,
+        "parseable_conditional_accuracy": 27.765726681127983
+      }
+    ],
+    "summary": {
+      "benchmark": "pooled",
+      "total": 10469,
+      "correct": 3997,
+      "parsed_wrong": 3217,
+      "unparseable": 3255,
+      "parseable": 7214,
+      "overall_accuracy": 38.179386760913175,
+      "parseable_rate": 68.9082051771898,
+      "parseable_conditional_accuracy": 55.40615469919601,
+      "macro_overall_accuracy": 30.179338759791648,
+      "macro_parseable_conditional_accuracy": 47.9992912719624
+    }
+  },
+  "ablation_pgtm_weighted_seed44": {
+    "benchmarks": [
+      {
+        "benchmark": "college_math",
+        "total": 2818,
+        "correct": 900,
+        "parsed_wrong": 1095,
+        "unparseable": 823,
+        "parseable": 1995,
+        "overall_accuracy": 31.937544357700496,
+        "parseable_rate": 70.79488999290277,
+        "parseable_conditional_accuracy": 45.11278195488722
+      },
+      {
+        "benchmark": "gaokao2023en",
+        "total": 385,
+        "correct": 113,
+        "parsed_wrong": 130,
+        "unparseable": 142,
+        "parseable": 243,
+        "overall_accuracy": 29.350649350649352,
+        "parseable_rate": 63.116883116883116,
+        "parseable_conditional_accuracy": 46.50205761316872
+      },
+      {
+        "benchmark": "gsm8k",
+        "total": 1319,
+        "correct": 500,
+        "parsed_wrong": 180,
+        "unparseable": 639,
+        "parseable": 680,
+        "overall_accuracy": 37.90750568612585,
+        "parseable_rate": 51.55420773313116,
+        "parseable_conditional_accuracy": 73.52941176470588
+      },
+      {
+        "benchmark": "math",
+        "total": 5000,
+        "correct": 2137,
+        "parsed_wrong": 1235,
+        "unparseable": 1628,
+        "parseable": 3372,
+        "overall_accuracy": 42.74,
+        "parseable_rate": 67.44,
+        "parseable_conditional_accuracy": 63.37485172004745
+      },
+      {
+        "benchmark": "minerva_math",
+        "total": 272,
+        "correct": 23,
+        "parsed_wrong": 67,
+        "unparseable": 182,
+        "parseable": 90,
+        "overall_accuracy": 8.455882352941176,
+        "parseable_rate": 33.088235294117645,
+        "parseable_conditional_accuracy": 25.555555555555557
+      },
+      {
+        "benchmark": "olympiadbench",
+        "total": 675,
+        "correct": 119,
+        "parsed_wrong": 317,
+        "unparseable": 239,
+        "parseable": 436,
+        "overall_accuracy": 17.62962962962963,
+        "parseable_rate": 64.5925925925926,
+        "parseable_conditional_accuracy": 27.293577981651374
+      }
+    ],
+    "summary": {
+      "benchmark": "pooled",
+      "total": 10469,
+      "correct": 3792,
+      "parsed_wrong": 3024,
+      "unparseable": 3653,
+      "parseable": 6816,
+      "overall_accuracy": 36.221224567771515,
+      "parseable_rate": 65.10650491928551,
+      "parseable_conditional_accuracy": 55.63380281690141,
+      "macro_overall_accuracy": 28.00353522950775,
+      "macro_parseable_conditional_accuracy": 46.89470609833603
+    }
+  },
+  "ablation_pgtm_weighted_seed45": {
+    "benchmarks": [
+      {
+        "benchmark": "college_math",
+        "total": 2818,
+        "correct": 855,
+        "parsed_wrong": 1074,
+        "unparseable": 889,
+        "parseable": 1929,
+        "overall_accuracy": 30.340667139815473,
+        "parseable_rate": 68.45280340667139,
+        "parseable_conditional_accuracy": 44.32348367029549
+      },
+      {
+        "benchmark": "gaokao2023en",
+        "total": 385,
+        "correct": 114,
+        "parsed_wrong": 113,
+        "unparseable": 158,
+        "parseable": 227,
+        "overall_accuracy": 29.61038961038961,
+        "parseable_rate": 58.96103896103896,
+        "parseable_conditional_accuracy": 50.220264317180614
+      },
+      {
+        "benchmark": "gsm8k",
+        "total": 1319,
+        "correct": 451,
+        "parsed_wrong": 171,
+        "unparseable": 697,
+        "parseable": 622,
+        "overall_accuracy": 34.19257012888552,
+        "parseable_rate": 47.15693707354056,
+        "parseable_conditional_accuracy": 72.50803858520901
+      },
+      {
+        "benchmark": "math",
+        "total": 5000,
+        "correct": 2033,
+        "parsed_wrong": 1178,
+        "unparseable": 1789,
+        "parseable": 3211,
+        "overall_accuracy": 40.66,
+        "parseable_rate": 64.22,
+        "parseable_conditional_accuracy": 63.31360946745562
+      },
+      {
+        "benchmark": "minerva_math",
+        "total": 272,
+        "correct": 28,
+        "parsed_wrong": 68,
+        "unparseable": 176,
+        "parseable": 96,
+        "overall_accuracy": 10.294117647058824,
+        "parseable_rate": 35.294117647058826,
+        "parseable_conditional_accuracy": 29.166666666666668
+      },
+      {
+        "benchmark": "olympiadbench",
+        "total": 675,
+        "correct": 123,
+        "parsed_wrong": 326,
+        "unparseable": 226,
+        "parseable": 449,
+        "overall_accuracy": 18.22222222222222,
+        "parseable_rate": 66.51851851851852,
+        "parseable_conditional_accuracy": 27.394209354120267
+      }
+    ],
+    "summary": {
+      "benchmark": "pooled",
+      "total": 10469,
+      "correct": 3604,
+      "parsed_wrong": 2930,
+      "unparseable": 3935,
+      "parseable": 6534,
+      "overall_accuracy": 34.42544655650014,
+      "parseable_rate": 62.41283790237845,
+      "parseable_conditional_accuracy": 55.1576369758188,
+      "macro_overall_accuracy": 27.219994458061944,
+      "macro_parseable_conditional_accuracy": 47.821045343487945
+    }
+  }
+}

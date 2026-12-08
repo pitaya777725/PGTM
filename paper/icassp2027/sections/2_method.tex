@@ -1,0 +1,36 @@
+\section{PRIVILEGED-GAP TOKEN WEIGHTING}
+\label{sec:method}
+
+For a problem $x$, a student $p_\theta$ samples a completion
+$\hat{y}_{1:T}\sim p_\theta(\cdot\mid x)$. A privileged branch observes
+$(x,c,\hat{y}_{<t})$, where $c$ is a verified reference context, while a blind
+branch observes $(x,\hat{y}_{<t})$. Their distributions are $q^c_t$ and
+$q^0_t$, respectively. Both branches share the same underlying model
+parameters and are used without gradient updates; the student never receives
+$c$ at inference.
+
+We define the target-token privileged gap
+\begin{equation}
+  g_t=\left|\log q^c_t(\hat{y}_t)-\log q^0_t(\hat{y}_t)\right|,
+\end{equation}
+and map it to $w_t=1-\exp(-g_t/\tau)$. Thus, $w_t\in[0,1)$ increases when
+privileged context substantially changes the likelihood of the emitted token.
+Given a completion mask $m_t$, the weighted objective is
+\begin{equation}
+ \mathcal{L}_{\pgtm}=\frac{1}{\sum_t m_t}\sum_t m_t\,
+ \min\!\left(w_t\jsd(p_{\theta,t},q^c_t),\delta\right),
+\label{eq:pgtm}
+\end{equation}
+where $\delta=0.05$ clips individual token losses.  Dense OPSD uses the same
+rollouts, privileged teacher, masks, and clipping, but replaces $w_t$ by one.
+Thus PGTM changes supervision intensity without reversing the privileged
+teacher's direction.  This differs from signed-reversal approaches that treat
+the direction of a privileged shift as the training direction
+\cite{shen2026antisd}.
+
+The weight alone can lower total loss mass as well as reallocate it. We
+therefore include a loss-scale-matched control and examine two stabilizers: a
+weight floor $\max(w_t,\lambda)$ preserves dense coverage for low-gap tokens,
+and a schedule interpolates from weighted to dense JSD over training. These are
+mechanisms to test, rather than assumptions that the gap is intrinsically
+clean.

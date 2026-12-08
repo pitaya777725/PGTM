@@ -1,0 +1,17 @@
+\section{DISCUSSION AND LIMITATIONS}
+\label{sec:discussion}
+
+PGTM turns privileged-context sensitivity into a token-level supervision
+allocation signal. Its strongest evidence is a matched short-budget gain; its
+main limitation is that the signal is stage-dependent and noisy. The current
+experiments are restricted to mathematical reasoning, so the paper presents
+PGTM as a deep-learning training method rather than a demonstrated audio,
+speech, biomedical, or communications application.
+
+The method also relies on reference-derived privileged context and therefore
+requires careful construction to prevent leakage. Future work should test
+whether reference-only decompositions \cite{shen2026purified} or task-specific
+reliability estimates make the gap more transferable. More broadly, the results
+suggest that dense supervision need not be discarded: selective weighting can
+be an early training mechanism, followed by a dense objective that preserves
+broad trajectory coverage.

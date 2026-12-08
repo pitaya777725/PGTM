@@ -1,0 +1,96 @@
+\begin{thebibliography}{12}
+\providecommand{\natexlab}[1]{#1}
+
+\bibitem[{Agarwal et~al.(2024)Agarwal, Vieillard, Zhou, Stanczyk, Garea, Geist,
+  and Bachem}]{agarwal2024gkd}
+Rishabh Agarwal, Nino Vieillard, Yongchao Zhou, Piotr Stanczyk, Sabela~Ramos
+  Garea, Matthieu Geist, and Olivier Bachem. 2024.
+\newblock On-policy distillation of language models: Learning from
+  self-generated mistakes.
+\newblock In \emph{International Conference on Learning Representations}.
+
+\bibitem[{Cobbe et~al.(2021)Cobbe, Kosaraju, Bavarian, Chen, Jun, Kaiser,
+  Plappert, Tworek, Hilton, Nakano, Hesse, and Schulman}]{cobbe2021gsm8k}
+Karl Cobbe, Vineet Kosaraju, Mohammad Bavarian, Mark Chen, Heewoo Jun, Lukasz
+  Kaiser, Matthias Plappert, Jerry Tworek, Jacob Hilton, Reiichiro Nakano,
+  Christopher Hesse, and John Schulman. 2021.
+\newblock Training verifiers to solve math word problems.
+\newblock \emph{arXiv preprint arXiv:2110.14168}.
+
+\bibitem[{He et~al.(2024)He, Luo, Bai, Hu, Thai, Shen, Hu, Han, Huang, Zhang,
+  Liu, Qi, Liu, and Sun}]{he2024olympiadbench}
+Chaoqun He, Renjie Luo, Yuzhuo Bai, Shengding Hu, Zhen~Leng Thai, Junhao Shen,
+  Jinyi Hu, Xu~Han, Yujie Huang, Yuxiang Zhang, Jie Liu, Lei Qi, Zhiyuan Liu,
+  and Maosong Sun. 2024.
+\newblock Olympiadbench: A challenging benchmark for promoting {AGI} with
+  olympiad-level bilingual multimodal scientific problems.
+\newblock \emph{arXiv preprint arXiv:2402.14008}.
+
+\bibitem[{Hendrycks et~al.(2021)Hendrycks, Burns, Kadavath, Arora, Basart,
+  Tang, Song, and Steinhardt}]{hendrycks2021math}
+Dan Hendrycks, Collin Burns, Saurav Kadavath, Akul Arora, Steven Basart, Eric
+  Tang, Dawn Song, and Jacob Steinhardt. 2021.
+\newblock Measuring mathematical problem solving with the {MATH} dataset.
+\newblock In \emph{Proceedings of the Neural Information Processing Systems
+  Track on Datasets and Benchmarks}, volume~1.
+
+\bibitem[{Li et~al.(2026)Li, Zheng, Yu, Zhou, Zhong, Hu, Jin, Yuan, and
+  Feng}]{li2026fire}
+Yuying Li, Leqi Zheng, Yongzi Yu, Wenrui Zhou, Xuchang Zhong, Xing Hu, Jing
+  Jin, Hangjie Yuan, and Tao Feng. 2026.
+\newblock Filter, then reweight: Rethinking optimization granularity in
+  on-policy distillation.
+\newblock \emph{arXiv preprint arXiv:2606.02684}.
+
+\bibitem[{Liu et~al.(2026)Liu, Wang, Ma, Zhang, and
+  Xiao}]{liu2026positionweighted}
+Xiaogeng Liu, Xinyan Wang, Yingzi Ma, Yechao Zhang, and Chaowei Xiao. 2026.
+\newblock When are teacher tokens reliable? position-weighted on-policy
+  self-distillation for reasoning.
+\newblock \emph{arXiv preprint arXiv:2605.21606}.
+
+\bibitem[{{OmniAI-ZJU}(2026)}]{omniai2026numina}
+{OmniAI-ZJU}. 2026.
+\newblock {NuminaMath-Cot-Distillation-100K}: A distilled reasoning dataset for
+  group fine-tuning.
+\newblock Hugging Face dataset,
+  \url{https://huggingface.co/datasets/OmniAI-ZJU/NuminaMath-Cot-Distillation-100K}.
+
+\bibitem[{Shen et~al.(2026)Shen, Tong, Yan, Shen, Chen, Ye, Hu, Miao, Wang,
+  Zhao, Chen, and Ye}]{shen2026purified}
+Zhanming Shen, Jintao Tong, Shaotian Yan, Chen Shen, Hao Chen, Wentao Ye,
+  Xiaomeng Hu, Rui Miao, Haobo Wang, Junbo Zhao, Gang Chen, and Jieping Ye.
+  2026.
+\newblock Purified opsd: On-policy self-distillation without losing how to
+  think.
+\newblock \emph{arXiv preprint arXiv:2607.02234}.
+
+\bibitem[{Xie et~al.(2026)Xie, Zhu, Wen, Chen, and Wang}]{xie2026position}
+Yan Xie, Sijie Zhu, Tiansheng Wen, Bo~Chen, and Yifei Wang. 2026.
+\newblock On the position bias of on-policy distillation.
+\newblock \emph{arXiv preprint arXiv:2606.22600}.
+
+\bibitem[{Xu et~al.(2026)Xu, Sang, Zhou, He, Wang, and Geramifard}]{xu2026tip}
+Yuanda Xu, Hejian Sang, Zhengze Zhou, Ran He, Zhipeng Wang, and Alborz
+  Geramifard. 2026.
+\newblock Tip: Token importance in on-policy distillation.
+\newblock \emph{arXiv preprint arXiv:2604.14084}.
+
+\bibitem[{Yang et~al.(2024)Yang, Zhang, Hui, Gao, Yu, Li, Liu, Tu, Zhou, Lin,
+  Lu, Xue, Lin, Liu, Ren, and Zhang}]{yang2024qwen25math}
+An~Yang, Beichen Zhang, Binyuan Hui, Bofei Gao, Bowen Yu, Chengpeng Li,
+  Dayiheng Liu, Jianhong Tu, Jingren Zhou, Junyang Lin, Keming Lu, Mingfeng
+  Xue, Runji Lin, Tianyu Liu, Xingzhang Ren, and Zhenru Zhang. 2024.
+\newblock Qwen2.5-math technical report: Toward mathematical expert model via
+  self-improvement.
+\newblock \emph{arXiv preprint arXiv:2409.12122}.
+
+\bibitem[{Zhao et~al.(2026)Zhao, Xie, Liu, Huang, Pang, Chen, and
+  Grover}]{zhao2026sdr}
+Siyan Zhao, Zhihui Xie, Mengchen Liu, Jing Huang, Guan Pang, Feiyu Chen, and
+  Aditya Grover. 2026.
+\newblock Self-distilled reasoner: On-policy self-distillation for large
+  language models.
+\newblock \emph{arXiv preprint arXiv:2601.18734}.
+
+\end{thebibliography}

@@ -1,0 +1,44 @@
+% ICASSP 2027 working draft.  Official template assets are in template/.
+\documentclass{article}
+\usepackage{template/spconf,amsmath,graphicx,booktabs,hyperref}
+\hypersetup{hidelinks}
+\graphicspath{{../figures/}}
+
+\newcommand{\pgtm}{\textsc{PGTM}}
+\newcommand{\jsd}{\operatorname{JSD}}
+\newcommand{\E}{\mathbb{E}}
+
+\title{PRIVILEGED-GAP TOKEN WEIGHTING FOR SELECTIVE ON-POLICY SELF-DISTILLATION}
+\name{Author names and affiliations pending}
+\address{Working draft --- replace with the exact ICASSP author block before submission}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+On-policy self-distillation supplies dense supervision along student-generated
+trajectories, yet it usually weights all completion tokens equally. We propose
+Privileged-Gap Token Weighting (PGTM), which measures how privileged context
+changes a teacher's probability for each generated token and uses the resulting
+gap to allocate token-level Jensen--Shannon-divergence supervision. The student
+never observes privileged context at inference. Across six mathematical-
+reasoning benchmarks, PGTM improves macro accuracy by 3.90 points over dense
+on-policy self-distillation under a matched 200-step, four-seed protocol.
+Analyses show that the gap is a noisy allocation signal rather than a
+reasoning-token detector: selectivity helps at short budgets, whereas a gradual
+return to dense supervision is more stable at longer budgets. PGTM therefore
+provides a compact way to study when privileged self-distillation should
+concentrate, rather than uniformly distribute, its training signal.
+\end{abstract}
+\begin{keywords}
+on-policy distillation, token weighting, privileged information, large language models, reasoning
+\end{keywords}
+
+\input{sections/1_introduction}
+\input{sections/2_method}
+\input{sections/3_experiments}
+\input{sections/4_analysis}
+\input{sections/4_discussion}
+
+\bibliographystyle{template/IEEEbib}
+\bibliography{references}
+\end{document}

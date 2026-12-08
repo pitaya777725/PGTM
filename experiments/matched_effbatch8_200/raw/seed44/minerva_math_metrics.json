@@ -1,0 +1,22 @@
+{
+    "num_samples": 272,
+    "num_scores": 272,
+    "timeout_samples": 1,
+    "empty_samples": 169,
+    "acc": 8.8,
+    "all_acc": [
+        8.8
+    ],
+    "mean_acc": 8.8,
+    "type_acc": {
+        "Differential Equations (18.03 Spring 2010)": 12.5,
+        "Dynamics and Control (2.003 Spring 2005)": 11.5,
+        "Ecology I (1.018J Fall 2009)": 0.0,
+        "Information and Entropy (6.050J Spring 2008)": 0.0,
+        "Introduction to Astronomy (8.282J Spring 2006)": 7.5,
+        "Introduction to Solid State Chemistry (3.091 Fall 2010)": 8.2,
+        "Physical Chemistry (5.61 Fall 2017)": 9.1,
+        "Principles of Microeconomics (14.01 Fall 2011)": 5.6,
+        "Relativity (8.033 Fall 2006)": 9.1
+    }
+}

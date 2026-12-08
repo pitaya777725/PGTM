@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PGTM COLING 中文论文草稿 v2</title>
+
+<meta name="generator" content="ARIS render-html (academic, v1)">
+<meta name="aris:source-path" content="paper\COLING论文中文草稿_v2.md">
+<meta name="aris:source-sha256" content="e6016d452007b89f65459a61fb0e19e57b71c7dc7a9210b224ceb26d408c5b14">
+<meta name="aris:generated-at" content="2026-09-09 02:27 UTC">
+
+<!-- MathJax 3 -->
+<script>
+window.MathJax = {
+  tex: { inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [['$$', '$$'], ['\\[', '\\]']], processEscapes: true },
+  options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js" async></script>
+
+<!-- highlight.js -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/styles/atom-one-light.min.css">
+<script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/highlight.min.js"></script>
+<script>document.addEventListener('DOMContentLoaded', () => hljs.highlightAll());</script>
+
+
+<style>
+:root {
+  --bg: #fdfcf7;
+  --bg-soft: #f4f1ea;
+  --bg-code: #f8f5ec;
+  --ink: #1a1a1a;
+  --ink-soft: #4a4a4a;
+  --ink-muted: #6b6b6b;
+  --primary: #1a4a8c;
+  --primary-soft: #2d6cb8;
+  --accent: #b8390e;
+  --warn: #b45309;
+  --warn-bg: #fef3c7;
+  --info-bg: #dbeafe;
+  --good-bg: #d1fae5;
+  --good: #065f46;
+  --bad-bg: #fee2e2;
+  --bad: #991b1b;
+  --border: #d6d0c0;
+  --border-soft: #e8e3d5;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: "Source Serif Pro", "Source Serif 4", "Crimson Pro", "Georgia", "Songti SC", "STSong", serif;
+  line-height: 1.65;
+  color: var(--ink);
+  background: var(--bg);
+  margin: 0;
+  padding: 0;
+  font-size: 16px;
+}
+
+.layout {
+  max-width: 1280px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  gap: 48px;
+  padding: 40px 32px;
+}
+
+nav.toc {
+  position: sticky;
+  top: 24px;
+  align-self: start;
+  font-size: 13px;
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
+  border-right: 1px solid var(--border-soft);
+  padding-right: 16px;
+}
+nav.toc h3 {
+  margin: 0 0 12px;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ink-muted);
+  font-weight: 600;
+}
+nav.toc ol { list-style: none; padding: 0; margin: 0; counter-reset: toc; }
+nav.toc ol li { margin: 5px 0; counter-increment: toc; }
+nav.toc ol li::before { content: counter(toc) ". "; color: var(--ink-muted); margin-right: 4px; }
+nav.toc a {
+  color: var(--ink-soft);
+  text-decoration: none;
+  border-bottom: 1px dotted transparent;
+}
+nav.toc a:hover { color: var(--primary); border-bottom-color: var(--primary); }
+nav.toc ul { list-style: none; padding-left: 14px; margin: 3px 0; font-size: 12px; }
+nav.toc ul li::before { content: "→ "; color: var(--border); }
+
+main { min-width: 0; }
+
+header.hero {
+  border-bottom: 3px double var(--primary);
+  padding-bottom: 24px;
+  margin-bottom: 32px;
+}
+header.hero .eyebrow {
+  color: var(--accent);
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+body.aris-blog header.hero .eyebrow {
+  font-family: inherit;
+  color: var(--ink-muted);
+  text-transform: none;
+  letter-spacing: 0.01em;
+  font-weight: 400;
+}
+header.hero h1 {
+  font-size: 32px;
+  line-height: 1.2;
+  margin: 0 0 12px;
+  color: var(--ink);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+header.hero .subtitle {
+  font-size: 16px;
+  color: var(--ink-soft);
+  margin: 0 0 8px;
+  font-style: italic;
+}
+header.hero .byline {
+  font-size: 14px;
+  color: var(--ink-soft);
+  margin: 0 0 20px;
+}
+header.hero .byline strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+header.hero .meta {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  color: var(--ink-muted);
+  border-top: 1px solid var(--border-soft);
+  padding-top: 14px;
+}
+header.hero .meta span strong { color: var(--ink-soft); }
+header.hero .meta code {
+  font-family: "JetBrains Mono", "SF Mono", "Menlo", "Consolas", monospace;
+  font-size: 11px;
+  background: var(--bg-soft);
+  padding: 1px 5px;
+  border-radius: 3px;
+  border: 1px solid var(--border-soft);
+}
+
+h2 {
+  font-size: 24px;
+  margin: 44px 0 14px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+  color: var(--ink);
+  font-weight: 700;
+}
+h2 .num { color: var(--primary); font-weight: 600; margin-right: 8px; }
+h3 { font-size: 19px; margin: 28px 0 10px; color: var(--primary); font-weight: 600; }
+h4 { font-size: 16px; margin: 20px 0 8px; color: var(--ink); font-weight: 600; }
+
+p { margin: 10px 0; }
+ul, ol { padding-left: 22px; margin: 10px 0; }
+ul li, ol li { margin: 4px 0; }
+ul li::marker { color: var(--primary); }
+
+strong { color: var(--accent); font-weight: 600; }
+em { color: var(--ink-soft); }
+
+a { color: var(--primary); }
+a:hover { color: var(--accent); }
+
+code:not(.hljs) {
+  font-family: "JetBrains Mono", "SF Mono", "Menlo", "Consolas", monospace;
+  font-size: 0.86em;
+  background: var(--bg-code);
+  padding: 1px 5px;
+  border-radius: 3px;
+  border: 1px solid var(--border-soft);
+  color: var(--accent);
+}
+
+pre {
+  background: #fafaf6;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--primary);
+  padding: 0;
+  overflow-x: auto;
+  border-radius: 4px;
+  margin: 14px 0;
+}
+pre code, pre code.hljs {
+  background: transparent !important;
+  display: block;
+  padding: 14px 18px !important;
+  font-size: 13px;
+  line-height: 1.55;
+  font-family: "JetBrains Mono", "SF Mono", "Menlo", monospace;
+  color: var(--ink);
+}
+pre.diagram {
+  background: #f9f6ed;
+  border-left: 4px solid var(--accent);
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
+.callout {
+  margin: 16px 0;
+  padding: 12px 16px;
+  border-radius: 4px;
+  border-left: 4px solid;
+  font-size: 15px;
+}
+.callout-title {
+  font-weight: 600;
+  margin-bottom: 6px;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.callout-info { background: var(--info-bg); border-left-color: var(--primary); }
+.callout-info .callout-title { color: var(--primary); }
+.callout-warn { background: var(--warn-bg); border-left-color: var(--warn); }
+.callout-warn .callout-title { color: var(--warn); }
+.callout-good { background: var(--good-bg); border-left-color: var(--good); }
+.callout-good .callout-title { color: var(--good); }
+.callout-bad { background: var(--bad-bg); border-left-color: var(--bad); }
+.callout-bad .callout-title { color: var(--bad); }
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 16px 0;
+  font-size: 14px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  overflow: hidden;
+}
+thead { background: var(--primary); color: white; }
+th, td {
+  text-align: left;
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--border-soft);
+  vertical-align: top;
+}
+th { font-weight: 600; font-size: 13px; letter-spacing: 0.02em; }
+tr:last-child td { border-bottom: none; }
+tbody tr:nth-child(even) { background: var(--bg-soft); }
+
+details.qa, details {
+  background: white;
+  border: 1px solid var(--border-soft);
+  border-radius: 6px;
+  margin: 10px 0;
+  padding: 0;
+}
+details summary {
+  cursor: pointer;
+  padding: 10px 14px;
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--primary);
+  list-style: none;
+  user-select: none;
+}
+details summary::-webkit-details-marker { display: none; }
+details summary::before {
+  content: "▸ ";
+  margin-right: 4px;
+  display: inline-block;
+  transition: transform 0.15s;
+}
+details[open] summary::before { transform: rotate(90deg); }
+details[open] summary { border-bottom: 1px solid var(--border-soft); }
+details > :not(summary) { padding: 10px 14px; }
+details p:first-of-type { margin-top: 8px; }
+
+mjx-container[display="true"] { margin: 12px 0 !important; }
+
+footer.aris-footer {
+  margin-top: 60px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+footer.aris-footer a { color: var(--ink-muted); border-bottom: 1px dotted var(--border); }
+
+@media (max-width: 900px) {
+  .layout { grid-template-columns: 1fr; gap: 20px; padding: 20px 16px; }
+  nav.toc {
+    position: static;
+    max-height: none;
+    border-right: none;
+    border-bottom: 1px solid var(--border-soft);
+    padding-right: 0;
+    padding-bottom: 14px;
+  }
+  header.hero h1 { font-size: 24px; }
+  h2 { font-size: 20px; }
+}
+@media print {
+  nav.toc { display: none; }
+  .layout { grid-template-columns: 1fr; padding: 0; }
+  body { background: white; }
+  header.hero { border-bottom-color: var(--ink); }
+  #cite-pop, dialog.lightbox { display: none !important; }
+}
+
+/* --- P0 polish: TOC scrollspy active state ---------------------------- */
+nav.toc a.active {
+  color: var(--accent);
+  font-weight: 600;
+  border-bottom-color: var(--accent);
+}
+
+/* --- P0 polish: Long-code auto-collapse ------------------------------- */
+details.code-card {
+  margin: 14px 0;
+  background: #fafaf6;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--primary);
+  border-radius: 4px;
+}
+details.code-card > summary {
+  cursor: pointer;
+  padding: 8px 14px;
+  color: var(--ink-soft);
+  font-size: 13px;
+  font-family: "JetBrains Mono", "SF Mono", monospace;
+  list-style: none;
+  user-select: none;
+}
+details.code-card > summary::-webkit-details-marker { display: none; }
+details.code-card > summary::before { content: none; }
+details.code-card > pre {
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-left: none;
+  border-radius: 0;
+}
+@media print {
+  details.code-card { border: 1px solid #ccc; background: white; }
+  details.code-card > summary { display: none !important; }
+  details.code-card > pre { border: 1px solid #ddd; border-radius: 4px; background: white; }
+}
+
+/* --- P0 polish: Paper popover ([[ref]] popups) ------------------------ */
+[data-ref] {
+  color: var(--primary);
+  border-bottom: 1px dotted var(--primary);
+  cursor: pointer;
+  white-space: nowrap;
+}
+[data-ref]:hover { background: rgba(26, 74, 140, 0.08); }
+#cite-pop {
+  position: fixed;
+  width: 360px;
+  max-width: calc(100vw - 32px);
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 14px 16px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  font-size: 13px;
+  line-height: 1.5;
+  z-index: 1000;
+}
+#cite-pop[hidden] { display: none; }
+#cite-pop .cp-title {
+  font-weight: 600;
+  color: var(--ink);
+  margin-bottom: 4px;
+  padding-right: 24px;
+}
+#cite-pop .cp-meta {
+  color: var(--ink-muted);
+  font-size: 12px;
+  margin-bottom: 6px;
+}
+#cite-pop .cp-key {
+  color: var(--accent);
+  font-style: italic;
+  margin-bottom: 8px;
+}
+#cite-pop .cp-link {
+  display: inline-block;
+  color: var(--primary);
+  font-weight: 500;
+}
+#cite-pop .cp-close {
+  position: absolute;
+  top: 6px;
+  right: 10px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 16px;
+  color: var(--ink-muted);
+}
+
+/* --- P0 polish: Figure lightbox (native <dialog>) --------------------- */
+dialog.lightbox {
+  border: none;
+  padding: 0;
+  background: rgba(0, 0, 0, 0.92);
+  width: 96vw;
+  height: 96vh;
+  max-width: 96vw;
+  max-height: 96vh;
+}
+dialog.lightbox::backdrop { background: rgba(0, 0, 0, 0.92); }
+dialog.lightbox .lb-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  gap: 16px;
+  position: relative;
+}
+dialog.lightbox img {
+  max-width: 90vw;
+  max-height: 84vh;
+  object-fit: contain;
+  cursor: zoom-out;
+}
+dialog.lightbox figcaption {
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 14px;
+  text-align: center;
+  max-width: 700px;
+}
+dialog.lightbox .lb-close {
+  position: absolute;
+  top: 16px;
+  right: 20px;
+  background: none;
+  border: none;
+  color: white;
+  font-size: 28px;
+  cursor: pointer;
+}
+
+/* --- P0 polish: blog/talk mode active-H2 highlight (opt-in) ----------- */
+body.aris-blog h2 { scroll-margin-top: 24px; }
+body.aris-blog h2.aris-active-h2 {
+  background: linear-gradient(to right, rgba(26, 74, 140, 0.06), transparent);
+  border-radius: 4px;
+  padding-left: 12px;
+  margin-left: -12px;
+}
+</style>
+</head>
+<body class="">
+<div class="layout">
+
+<nav class="toc">
+  <h3>Contents</h3>
+  <ol>
+<li><a href="#摘要">摘要</a>
+</li>
+<li><a href="#1-引言">1. 引言</a>
+</li>
+<li><a href="#2-相关工作">2. 相关工作</a>
+<ul>
+<li><a href="#21-on-policy-self-distillation">2.1 On-Policy Self-Distillation</a></li>
+<li><a href="#22-选择性蒸馏与-token-reweighting">2.2 选择性蒸馏与 Token Reweighting</a></li>
+<li><a href="#23-privileged-informationpmi-like-shift-与-signed-reversal">2.3 Privileged Information、PMI-like Shift 与 Signed Reversal</a></li>
+<li><a href="#24-curriculum-learning-in-reasoning-distillation">2.4 Curriculum Learning in Reasoning Distillation</a></li>
+</ul>
+</li>
+<li><a href="#3-方法">3. 方法</a>
+<ul>
+<li><a href="#31-问题设置">3.1 问题设置</a></li>
+<li><a href="#32-dense-opsd-baseline">3.2 Dense OPSD Baseline</a></li>
+<li><a href="#33-privileged-gap-token-weighting">3.3 Privileged-Gap Token Weighting</a></li>
+<li><a href="#34-gap-variants">3.4 Gap Variants</a></li>
+<li><a href="#35-stabilized-pgtm-floorschedule-与-artifact-gate">3.5 Stabilized PGTM: Floor、Schedule 与 Artifact Gate</a></li>
+<li><a href="#36-signed-reversal-baseline">3.6 Signed Reversal Baseline</a></li>
+</ul>
+</li>
+<li><a href="#4-实验设置">4. 实验设置</a>
+<ul>
+<li><a href="#41-数据与任务">4.1 数据与任务</a></li>
+<li><a href="#42-模型与训练协议">4.2 模型与训练协议</a></li>
+<li><a href="#43-baselines-与-variants">4.3 Baselines 与 Variants</a></li>
+</ul>
+</li>
+<li><a href="#5-主结果">5. 主结果</a>
+<ul>
+<li><a href="#51-跨训练阶段的证据链">5.1 跨训练阶段的证据链</a></li>
+<li><a href="#52-200-step-matched-seed-主结果">5.2 200-Step Matched-Seed 主结果</a></li>
+<li><a href="#53-200-step-compute-aligned-消融">5.3 200-Step Compute-Aligned 消融</a></li>
+<li><a href="#54-短程-bootstrap-稳健性">5.4 短程 Bootstrap 稳健性</a></li>
+<li><a href="#55-600-step-floor-to-dense-schedule">5.5 600-Step Floor-to-Dense Schedule</a></li>
+<li><a href="#56-300-step-schedulefloor-网格">5.6 300-Step Schedule/Floor 网格</a></li>
+<li><a href="#57-长程边界1030-step-结果">5.7 长程边界：1030-Step 结果</a></li>
+</ul>
+</li>
+<li><a href="#6-分析">6. 分析</a>
+<ul>
+<li><a href="#61-privileged-gap-到底选择了什么-token">6.1 Privileged Gap 到底选择了什么 Token？</a></li>
+<li><a href="#62-为什么不用-signed-reversal">6.2 为什么不用 Signed Reversal？</a></li>
+<li><a href="#63-个案分析高-gap-token-与失败模式">6.3 个案分析：高 Gap Token 与失败模式</a></li>
+<li><a href="#64-输出-artifact-是训练稳定性的核心问题">6.4 输出 Artifact 是训练稳定性的核心问题</a></li>
+</ul>
+</li>
+<li><a href="#7-消融实验">7. 消融实验</a>
+<ul>
+<li><a href="#71-gap-definition">7.1 Gap Definition</a></li>
+<li><a href="#72-weight-floor-与-schedule">7.2 Weight Floor 与 Schedule</a></li>
+<li><a href="#73-artifact-gate">7.3 Artifact Gate</a></li>
+</ul>
+</li>
+<li><a href="#8-局限性">8. 局限性</a>
+</li>
+<li><a href="#9-结论">9. 结论</a>
+</li>
+<li><a href="#参考文献已核验的候选">参考文献（已核验的候选）</a>
+</li>
+<li><a href="#附录-a图表清单">附录 A：图表清单</a>
+</li>
+<li><a href="#附录-b仍待核验的引用与实验占位">附录 B：仍待核验的引用与实验占位</a>
+</li>
+</ol>
+</nav>
+
+<main>
+<header class="hero">
+  
+  <h1>PGTM COLING 中文论文草稿 v2</h1>
+  
+  
+  <div class="meta">
+    <span><strong>Source:</strong> <code>paper\COLING论文中文草稿_v2.md</code></span>
+    <span><strong>SHA256:</strong> <code>ef8acc73373ac6af</code></span>
+    <span><strong>Rendered:</strong> 2026-09-09 03:10 UTC</span>
+    
+  </div>
+</header>
+
+<h1 id="privileged-gap-token-weighting-for-selective-on-policy-distillation">Privileged-Gap Token Weighting for Selective On-Policy Distillation</h1>
+<p>中文题名暂定：<strong>基于特权间隙的 Token 级选择性 On-Policy 蒸馏</strong></p>
+<blockquote><p>说明：本文是中文论文草稿 v2，面向后续翻译成 COLING/ACL 风格英文稿。引用元数据和 BibTeX 仍需在定稿前逐条核验。本文将 50/100-step 早期 checkpoint、200-step 四 seed、300-step schedule/floor grid 和 600-step 四 seed matched 结果纳入证据链，并将 1030-step 结果作为长程边界。</p>
+<p>Markdown 预览说明：本文公式采用常用 Markdown 数学扩展语法 <code>$$...$$</code>（块级）和 <code>$...$</code>（行内）。如果当前 Markdown 预览器不支持 MathJax/KaTeX，公式会像普通文本一样显示反斜杠和美元符号；这属于预览器能力限制，不是公式内容被错误转义。投稿版应放入 LaTeX 模板编译，或使用支持数学渲染的 Markdown 预览器。</p></blockquote>
+<h2 id="摘要">摘要</h2>
+<p>许多 on-policy self-distillation 方法让学生模型先在当前策略下生成解题轨迹，再用带有特权上下文的教师模型提供 token-level soft supervision。然而，这类方法通常对一个 completion 中的所有 token 施加等强度蒸馏，隐含假设每个 token 都同等值得学习。在数学推理中，这一假设并不稳健：数值选择、代数转换和答案定位 token 与格式词、Markdown 片段、EOS 或答案模板 token 混杂在同一条生成轨迹中，密集等权监督容易把噪声也放大为训练目标。本文提出 PGTM（Privileged-Gap Token Weighting），一种 token 级选择性 on-policy 蒸馏方法。PGTM 比较教师模型在有无特权上下文时对同一生成 token 的预测差异，并将该 privileged gap 映射为蒸馏权重，从而在保留 privileged teacher 方向的同时重新分配 token-level JSD 的训练强度。</p>
+<p>在六个数学推理基准上，我们观察到一个跨训练阶段的证据链，而不是单个 200-step 亮点：同一 floor10 配置在 50/100-step checkpoint 上分别取得 33.15/34.23 的 macro accuracy，并保持约 25% 的 metric-empty/unparseable rate，显示选择性信号在早期已经出现；200-step matched-seed 实验中，PGTM weighted 相对 dense JSD 提升 3.90 pp，四颗 seed 均同方向。进一步的 300-step 九格 floor/schedule 网格显示，linear decay 在不同 floor 聚合后取得最高平均 macro accuracy（28.39）和最低平均 metric-empty/unparseable rate（36.84%）；600-step matched-seed 实验中的 floor10-to-JSD decay 相对 dense JSD 提升 2.50 pp，但只有四颗 seed 中三颗更高。机制分析进一步表明，privileged gap 是可利用但带噪声的 token importance estimator，而不是纯粹的 reasoning-token detector；平滑退火和 dense anchoring 为把早期信号延伸到中程提供了一个有希望但尚未完全确定的路径。本文因此将 PGTM 定位为一种阶段依赖的选择性蒸馏框架，而不是已经取代 dense JSD 的全程训练目标。</p>
+<h2 id="1-引言">1. 引言</h2>
+<p>On-policy self-distillation 为推理模型训练提供了一种介于专家轨迹模仿和强化学习之间的监督范式。学生模型首先根据普通问题 prompt 生成自己的解题过程，教师模型随后在额外参考答案或解题上下文的帮助下，对这条学生生成轨迹提供 soft token targets。与离线监督微调相比，这种训练方式减少了训练轨迹和测试时模型行为之间的分布错位；与只使用最终答案奖励的强化学习相比，token-level soft supervision 又能为中间生成位置提供更细密的优化信号（Zhao et al., 2026）。其分布匹配目标建立在知识蒸馏与 Jensen-Shannon divergence 的经典思想之上（Hinton et al., 2015; Lin, 1991）。</p>
+<p>不过，现有 on-policy self-distillation 通常仍采用密集、等权的 token-level 蒸馏目标。换言之，一条学生 completion 中的每个有效 token 都被同样强度地拉向 privileged teacher。这个设计在形式上简单，但在数学推理任务中会遇到一个明显问题：一条解题轨迹不是均质对象。某些 token 承载了关键计算动作、变量绑定、代数转换、数值选择或最终答案定位；另一些 token 只是通用叙述词、格式符号、Markdown 标题、代码块标记或 EOS。若所有 token 被等权蒸馏，训练目标就无法区分“应该重点学习的决策位置”和“只会稀释或扰动梯度的格式位置”。</p>
+<p>一个自然的替代思路是从样本级做选择，例如先训练容易样本，再切到中等或困难样本。我们早期的样本级 curriculum 实验显示，这种离散分桶并不能稳定优于 compute-aligned shuffled baseline。这个负结果并不意味着自适应监督没有价值，而是说明样本级粒度过粗。单个数学题内部既可能包含高价值推理 token，也可能包含低价值格式 token；同一个 completion 内部的 token 异质性，不能通过只选择整道题来解决。</p>
+<p>本文提出 PGTM（Privileged-Gap Token Weighting），将选择性监督从样本级推进到 token 级。PGTM 的核心直觉很直接：如果 privileged context 明显改变了教师模型对某个生成 token 的预测分布，那么该位置更可能包含值得蒸馏的信息。具体地，PGTM 对同一条学生生成轨迹分别计算 privileged teacher 和 blind teacher 的 token log-probability，并以两者差异作为 token-level privileged gap；随后将 gap 映射为连续权重，用于加权 token-level Jensen-Shannon divergence。学生模型在训练和测试时仍只看到普通问题 prompt，privileged context 只用于教师端生成蒸馏信号。</p>
+<p>PGTM 的目标不是把低 gap token 全部丢掉，而是改变蒸馏强度的相对分配。与 signed reversal 类方法不同，PGTM 不假设某一方向的概率移动一定表示 shortcut，也不将教师信号反向优化。PGTM 保留 privileged teacher 作为目标分布，只用 unsigned gap 表示该 token 对 privileged information 的敏感程度。需要注意的是，本文的 useful-type 是一个宽松的自动分类：它包含 ordinary word、numeric、math-symbol 和 connector，并不等同于人工标注的 reasoning token。在 positive signed-gap top tokens 中，word 占 72.8%，numeric、math-symbol 和 connector 合计约 6.7%，artifact 仅约 1.2%；因此，79.5% useful-type 不能被改写成“79.5% 是 useful reasoning tokens”。相反，它说明 positive signed shift 并不主要由格式 artifact 构成，直接反转 signed gap 可能会惩罚许多仍然具有语义或代数价值的位置。</p>
+<p>我们的实验和分析给出一个更完整的结论：token-level privileged gap 确实包含可用于重新分配蒸馏强度的信号，而且这一信号并不只出现在单次 200-step 运行中。50/100-step checkpoint 显示选择性信号在早期已经出现，200-step 四 seed 对比支持其短程可重复性，300-step 网格和 600-step matched-seed schedule 则为平滑退火与 dense anchoring 在中程缓解退化提供了方向性证据。与此同时，taxonomy、signed/unsigned 分解、输出 artifact 分析和长程验证共同表明，gap 不是天然干净的推理 token 探测器，也不能未经处理地替代 dense JSD。PGTM 的科学价值因此不仅在于提出 weighting 机制，还在于揭示 privileged on-policy distillation 的训练阶段依赖与稳定化条件。</p>
+<p>本文贡献如下：</p>
+<ol><li>提出 token-level privileged-gap weighting：利用 privileged teacher 与 blind teacher 对同一 on-policy token 的预测差异，构造连续的监督分配信号；该方法保持 privileged teacher 的蒸馏方向，只改变不同 token 对训练目标的贡献。</li><li>发现并刻画选择性蒸馏的阶段性训练规律：早期 checkpoint 和 200-step 四 seed 结果显示 privileged gap 的短程信号，中程 schedule/floor 实验进一步为 smooth decay 与 dense anchoring 延缓轨迹退化提供设计依据。</li><li>建立机制诊断与可复用的稳定化边界：gap taxonomy 说明该信号是 noisy importance estimator 而非 reasoning-token detector，signed/unsigned 分解解释 signed reversal 的失稳，artifact 与长程结果则揭示何时应保留 dense 目标、何时需要格式风险控制。</li></ol>
+<h2 id="2-相关工作">2. 相关工作</h2>
+<h3 id="21-on-policy-self-distillation">2.1 On-Policy Self-Distillation</h3>
+<p>On-policy self-distillation 让模型在自身当前策略分布上生成训练轨迹，再通过教师模型提供 soft target。相比固定专家轨迹监督，它更贴近模型测试时的生成分布；相比只依赖最终 reward 的训练，它能为每个 token 位置提供连续监督（Zhao et al., 2026）。后续工作还从策略梯度耦合、表示空间对齐等方向扩展了 on-policy distillation（Liu et al., 2026; Yang et al., 2026）。本文不改变这一基本范式，而是在 OPSD 内部重新分配 token 级蒸馏强度。换言之，PGTM 研究的问题不是“是否使用 privileged teacher”，而是“在一条学生生成轨迹中，哪些位置应该被更强地蒸馏”。</p>
+<h3 id="22-选择性蒸馏与-token-reweighting">2.2 选择性蒸馏与 Token Reweighting</h3>
+<p>已有工作从不同角度指出，密集蒸馏并不总是最优：TRACE 通过关键 span 路由蒸馏，FiRe-OPD 则先过滤低质量轨迹、再对保留轨迹进行软重加权（Wang et al., 2026; Li et al., 2026）。PGTM 与这些工作的共同点是承认蒸馏目标内部存在异质性；区别在于，PGTM 不依赖人工规则或离线标注关键 span，而是利用 privileged context 对教师分布的影响自动产生连续权重。本文当前没有在同一模型、同一训练预算和同一评估协议下复现这些 selective OPD 方法，因此这里的比较用于界定研究位置，而不是暗示 PGTM 已经全面优于现有选择性蒸馏方法。</p>
+<h3 id="23-privileged-informationpmi-like-shift-与-signed-reversal">2.3 Privileged Information、PMI-like Shift 与 Signed Reversal</h3>
+<p>特权上下文既可能提供真正有用的信息，也可能引入 reference-only shortcut 或格式偏置。AntiSD 将 privileged shift 建模为 PMI-like signal，并对部分方向执行反向优化；Purified OPSD 则通过 reference-only teacher 分离 reference-induced component，再构造 question-conditioned residual（Guobin Shen et al., 2026; Zhanming Shen et al., 2026）。本文的立场更保守：privileged gap 首先被视为 importance signal，而不是直接的反目标。我们的 H2 诊断显示，positive signed-gap top tokens 并非 artifact-dominated；因此，在数学推理设置下，signed reversal 可能误伤大量 useful-type token。PGTM 采用 unsigned weighting，避免把“受 privileged context 影响”直接等同于“应被排斥”。</p>
+<h3 id="24-curriculum-learning-in-reasoning-distillation">2.4 Curriculum Learning in Reasoning Distillation</h3>
+<p>Curriculum learning 试图通过样本难度排序改善训练动态。与此相近，PACED 以学生 pass rate 的中间区域作为更高信噪比的训练 frontier，并将样本级 weighting 与 on-policy distillation 结合（Xu et al., 2026）。在本项目中，样本级 easy/medium/hard 分桶和阶段切换没有稳定优于 shuffled baseline。这一结果为 PGTM 的 token-level 设计提供了动机：训练信号的异质性并不只存在于样本之间，也存在于单条 completion 内部。因此，与其粗粒度地切换样本分布，不如在 on-policy 轨迹内部连续调节 token-level 蒸馏强度。</p>
+<h2 id="3-方法">3. 方法</h2>
+<h3 id="31-问题设置">3.1 问题设置</h3>
+<p>给定数学问题 $x$，学生模型 $p_\theta$ 在普通 prompt 下生成 on-policy completion：</p>
+<p>$$ \hat{y}_{1:T} \sim p_\theta(\cdot \mid x). $$</p>
+<p>教师模型与学生使用同一底座模型，但教师端可以访问额外特权上下文 $c$，例如参考答案或参考解题信息。我们记 privileged teacher 在位置 $t$ 的分布为：</p>
+<p>$$ q^c_t(\cdot) = q(\cdot \mid x, c, \hat{y}_{&lt;t}), $$</p>
+<p>blind teacher 的分布为：</p>
+<p>$$ q^0_t(\cdot) = q(\cdot \mid x, \hat{y}_{&lt;t}). $$</p>
+<p>学生分布为：</p>
+<p>$$ p_{\theta,t}(\cdot) = p_\theta(\cdot \mid x, \hat{y}_{&lt;t}). $$</p>
+<p>训练只在 completion tokens 上计算损失，prompt tokens 和 padding positions 被 mask 掉。测试时，学生模型不访问任何 privileged context。</p>
+<p><img src="figures/pgtm_method_framework.png" alt="Method overview" /></p>
+<p><strong>图 1：PGTM 方法总览。</strong> 学生先在普通问题 prompt 下生成 on-policy completion；privileged teacher 和 blind teacher 在相同的生成前缀与目标 token 上分别给出预测，二者的差异被映射为 token weight，再用于 weighted JSD。PGTM 只在教师端使用 privileged context，学生训练与测试时都不接收该上下文。</p>
+<h3 id="32-dense-opsd-baseline">3.2 Dense OPSD Baseline</h3>
+<p>Dense OPSD 在每个有效 completion token 上最小化学生分布与 privileged teacher 分布之间的 generalized Jensen-Shannon divergence：</p>
+<p>$$ \mathcal{L}_{\text{dense}} = \frac{1}{\sum_t m_t} \sum_{t=1}^{T} m_t \cdot \mathrm{JSD}(p_{\theta,t}, q^c_t), $$</p>
+<p>其中 $m_t$ 表示有效 token mask。该目标默认所有有效 token 的权重相同，无法区分推理相关位置和格式相关位置。</p>
+<h3 id="33-privileged-gap-token-weighting">3.3 Privileged-Gap Token Weighting</h3>
+<p>PGTM 的核心是计算同一 token 在 privileged teacher 和 blind teacher 下的预测差异。默认 gap 定义为目标 token log-probability 的绝对差：</p>
+<p>$$ g_t = \left| \log q^c_t(\hat{y}_t) - \log q^0_t(\hat{y}_t) \right|. $$</p>
+<p>直觉上，若 $g_t$ 较大，则说明 privileged context 改变了教师对该 token 的判断，该位置包含更多特权信息敏感性。随后我们将 gap 映射为 token weight：</p>
+<p>$$ w_t = f(g_t). $$</p>
+<p>在主要实现中，默认使用 exp-saturate 映射：</p>
+<p>$$ w_t = 1 - \exp(-g_t / \tau), $$</p>
+<p>其中 $\tau$ 控制权重增长速度。PGTM 的加权蒸馏目标为：</p>
+<p>$$ \mathcal{L}_{\text{PGTM}} = \frac{1}{\sum_t m_t} \sum_{t=1}^{T} m_t \cdot w_t \cdot \mathrm{JSD}(p_{\theta,t}, q^c_t). $$</p>
+<p>这个目标仍然让学生靠近 privileged teacher；PGTM 改变的是 token 级损失强度，而不是教师目标方向。</p>
+<h3 id="34-gap-variants">3.4 Gap Variants</h3>
+<p>为了理解 raw gap 的噪声来源，我们分析了多种 gap 定义。</p>
+<p>Original gap 是训练时最直接可用的 privileged-vs-blind 差异。Purified gap 从 original gap 中减去 reference-only shortcut，用来诊断 privileged context 是否主要影响了模板或参考答案痕迹。Question-conditioned gap 和 reference-only gap 分别用于分解题面信息和参考信息对 token 的影响。这些变体并不都作为主训练目标，而是服务于机制诊断：PGTM 的 gap 是否真的指向推理位置，还是混入了普通词和格式 token。</p>
+<p>图 6 展示了不同 gap definition 的 top-token taxonomy。Original gap 的 reasoning-like share 只有 5.8%，purified gap 为 5.2%；question-conditioned 和 reference-only gap 提高到 14.1% 和 14.8%，但仍不是纯推理 token detector。因此，本文将 privileged gap 定位为 noisy importance estimator，而不是解释性 rationale extractor。</p>
+<h3 id="35-stabilized-pgtm-floorschedule-与-artifact-gate">3.5 Stabilized PGTM: Floor、Schedule 与 Artifact Gate</h3>
+<p>Raw PGTM 权重过尖时，少数 high-gap token 可能主导梯度；权重过平时，又会退化回 dense JSD。为此我们引入三类稳定化机制。</p>
+<p>首先，weight floor 为每个有效 token 保留最小蒸馏权重：</p>
+<p>$$ \tilde{w}_t = \max(w_t, \lambda_{\text{floor}}). $$</p>
+<p>这相当于在 PGTM 分支内部为低 gap token 保留最低的 PGTM 蒸馏强度，避免它们被完全忽视；它不是额外添加的独立 dense loss。后文所说的 dense anchor，则专指额外加入未加权的 dense JSD 分量，二者并不等价。</p>
+<p>其次，schedule 随训练步数逐渐降低 PGTM 分支的系数，并保留独立的 dense JSD 分量。在 600-step 实验中，floor10-to-JSD linear decay 从 PGTM-focused early training 逐步过渡到 dense JSD，更符合“PGTM 是早期选择性信号，而非全程唯一目标”的观察。</p>
+<p>最后，artifact gate 对已知模板或格式 token 进行保守降权，例如空白、换行、<code>\boxed</code>、<code>####</code>、代码块 fence、EOS 等。该机制不是为了删除格式信息，而是防止输出形式 token 在 high-gap 情况下过度主导训练。</p>
+<h3 id="36-signed-reversal-baseline">3.6 Signed Reversal Baseline</h3>
+<p>我们还实现了 AntiSD-style signed baseline。其基本思想是利用：</p>
+<p>$$ s_t = \log q^c_t(\hat{y}_t) - \log q^0_t(\hat{y}_t) $$</p>
+<p>的符号来决定优化方向，并对某些 positive shift 执行反向约束。本文将其作为对照，因为它代表了另一类对 privileged shift 的解释：如果某个 token 因 privileged context 概率上升，则该 token 可能是 shortcut，应被抑制。我们的实验显示，这个假设在当前数学 OPSD 设置下并不稳定。</p>
+<h2 id="4-实验设置">4. 实验设置</h2>
+<h3 id="41-数据与任务">4.1 数据与任务</h3>
+<p>训练数据来自 NuminaMath 派生的数学推理 prompt 集。每个训练样本包含问题、参考答案或参考解题信息，以及用于 privileged teacher 的上下文。评估覆盖六个数学推理基准：GSM8K、MATH、Minerva Math、Gaokao 2023 EN、College Math 和 OlympiadBench。主指标为六个 benchmark 的 macro accuracy，同时记录 metric-empty/unparseable outputs、missing boxed、missing marker、code block leakage、too short、repeated token、repeated ngram 和 timeout 等稳定性指标。本文中的 metric-empty/unparseable count 对应评测器 <code>*_metrics.json</code> 中的 <code>empty_samples</code>，表示评测器未能得到有效分数或答案解析失败；它不等同于生成文本字面上为空，后者单独记为 text-empty。</p>
+<h3 id="42-模型与训练协议">4.2 模型与训练协议</h3>
+<p>主实验使用 Qwen2.5-Math-1.5B 作为底座模型。学生模型和教师模型共享同一底座，区别只在于教师端是否接收 privileged context。学生 rollout 采用普通问题 prompt，要求逐步推理并在 <code>\boxed{}</code> 中输出最终答案。教师 prompt 包含问题和参考答案/参考解题信息，并要求基于该上下文重新解题。训练时只对学生生成的 completion tokens 计算损失。</p>
+<p>JSD 使用 $\beta=0.5$，并采用 per-token clipping（默认 0.05）以防止少数 style token 的 divergence spike 主导梯度。为区分训练阶段效应，我们同时保留 50/100-step checkpoint probe、200-step short-run、300-step schedule/floor grid、600-step matched-seed schedule，以及 1030-step long-run boundary 验证。50/100-step 结果来自 seed 42 的独立 logging run，300-step 网格用于筛选 schedule/floor 组合，200-step 和 600-step matched 结果则使用相同 benchmark 协议下的四 seed 对比。需要说明的是，seed 42 的 200-step 结果来自原始 matched run，seed 43--45 来自后续补充 run；它们共享评估口径，因此用于多 seed 方向性统计，但不应被描述为完全同批次启动的训练重复。</p>
+<p>为便于解释不同阶段结果，本文将训练预算和比较边界汇总如下。200/600-step 结果共享 micro-batch 1、gradient accumulation 8、effective batch size 8 和 <code>max_completion_length=512</code>；1030-step 结果来自独立 long-run checkpoint，使用 <code>max_completion_length=1024</code>，并沿用相同的六基准评估协议。1030-step 的三项读数不应被理解为同一 optimizer resume 下的严格最终排行榜，而是用于刻画长程边界。</p>
+<table><thead><tr><th>证据</th><th>训练来源</th><th style="text-align:right">Max completion</th><th>评估与解读</th></tr></thead><tbody><tr><td>200/600-step matched</td><td>四个 seed 的 matched 对比；seed 42 为原始 run，seed 43--45 为后续补充 run</td><td style="text-align:right">512</td><td>相同六基准协议；用于短程可重复性与中程方向性比较</td></tr><tr><td>1030-step boundary</td><td>独立 long-run runs/checkpoints</td><td style="text-align:right">1024</td><td>相同六基准协议；用于长程边界，不作为严格最终排行榜</td></tr></tbody></table>
+<h3 id="43-baselines-与-variants">4.3 Baselines 与 Variants</h3>
+<p>我们比较以下方法：</p>
+<ul><li>Dense JSD：标准 OPSD token-level dense distillation。</li><li>PGTM weighted：使用 privileged gap 作为 token-level JSD 权重。</li><li>PGTM combined：加权 PGTM 分支与 dense JSD 分支组合。</li><li>AntiSD：使用 signed gap reversal 的对照方法。</li><li>Floor/schedule PGTM：加入 weight floor 和 PGTM-to-JSD schedule。</li><li>Artifact-gated PGTM：对已知模板和格式 token 进行保守降权。</li></ul>
+<p>这些 baseline 分别回答不同问题：dense JSD 检验等权监督是否足够；PGTM weighted 检验 token-level selectivity 是否有短程信号；AntiSD 检验 signed reversal 是否可靠；floor/schedule 和 artifact gate 检验 PGTM 的稳定化方向。</p>
+<h2 id="5-主结果">5. 主结果</h2>
+<h3 id="51-跨训练阶段的证据链">5.1 跨训练阶段的证据链</h3>
+<p>本文的主要结果不应被理解为单个 200-step checkpoint 的横向比较。不同训练时长回答不同问题：50/100-step checkpoint 用于观察选择性信号何时出现，200-step matched-seed 用于检验短程可重复性，300-step 网格用于选择稳定化策略，600-step matched-seed 用于检验中程延伸。由于当前没有同一协议下的 dense JSD 50/100-step checkpoint，早期结果只用于描述 PGTM run 中信号何时出现，不用于声称 PGTM 在早期已经优于 dense JSD。表 1 汇总这些证据的核心读数。</p>
+<p><strong>表 1：跨训练阶段的核心证据。</strong> 50/100-step 和 300-step 结果是 seed 42 的 checkpoint/grid 证据；200-step 和 600-step 结果是多 seed matched 对比。不同列的数值用于回答不同实验问题，不构成同一协议下的单一排行榜。</p>
+<table><thead><tr><th>证据层级</th><th>训练设置</th><th style="text-align:right">Seed/规模</th><th style="text-align:right">Macro accuracy</th><th style="text-align:right">Metric-empty/unparseable rate</th><th>主要结论</th></tr></thead><tbody><tr><td>早期 checkpoint</td><td>PGTM floor10 @50</td><td style="text-align:right">42 / 六基准</td><td style="text-align:right">33.15</td><td style="text-align:right">25.61%</td><td>PGTM run 已出现选择性信号</td></tr><tr><td>早期 checkpoint</td><td>PGTM floor10 @100</td><td style="text-align:right">42 / 六基准</td><td style="text-align:right">34.23</td><td style="text-align:right">25.21%</td><td>早期信号在 100 step 仍保持</td></tr><tr><td>短程主对比</td><td>PGTM weighted @200 vs dense JSD</td><td style="text-align:right">4 seeds</td><td style="text-align:right">28.39 vs. 24.50</td><td style="text-align:right">35.07% vs. 43.47%</td><td>四颗 seed 均同方向</td></tr><tr><td>中程策略筛选</td><td>最佳 floor/schedule @300</td><td style="text-align:right">42 / 九格</td><td style="text-align:right">29.53</td><td style="text-align:right">33.03%</td><td>floor=0.15 + linear decay 为最佳 cell</td></tr><tr><td>中程主对比</td><td>floor10 -&gt; JSD decay @600 vs dense JSD</td><td style="text-align:right">4 seeds</td><td style="text-align:right">26.30 vs. 23.80</td><td style="text-align:right">42.48% vs. 47.91%</td><td>4 个 seed 中 3 个 accuracy 更高</td></tr></tbody></table>
+<p>这一证据链支持一个比“200-step 上升了多少”更有解释力的结论：privileged gap 提供了很快出现的 token-level selective signal，但固定选择性目标并不天然适合无限延长训练；将其与 floor、smooth decay 和 dense anchor 结合，在部分中程设置中可以缓解退化并提供方向性改善，但尚不足以保证长程优势。表 1 中的 50/100-step 与 300-step 结果是单 seed 的 checkpoint/grid 证据，200-step 与 600-step 结果承担多 seed 的主要可重复性检验，因此不能把它们当作同一协议下的单一排行榜。</p>
+<p><img src="figures/pgtm_checkpoint_trajectory_followup.png" alt="Checkpoint trajectory" /></p>
+<p><strong>图 2：训练阶段轨迹。</strong> seed 42 的 floor10 checkpoint probe 显示 PGTM run 的性能在 50/100 step 达到早期高点，随后固定 floor10 在 200--600 step 出现明显退化；floor10-to-JSD decay 是针对这一现象设计的中程稳定化路径。50/100-step 与 200/400/600-step 来自相同配置族的 checkpoint 评估，图中保留来源差异以避免将独立 run 误读为严格同一条训练曲线。</p>
+<h3 id="52-200-step-matched-seed-主结果">5.2 200-Step Matched-Seed 主结果</h3>
+<p>为避免把短程结果误读为单次运行的偶然现象，我们比较四颗随机种子下、相同训练预算和评估协议的 dense JSD 与 PGTM weighted。表 2 汇总六个数学推理基准的结果。PGTM weighted 在 seed 42、43、44、45 上分别取得 27.65、30.35、28.18 和 27.38 的 macro accuracy，对应 dense JSD 为 26.00、25.82、22.30 和 23.87；四颗 seed 均取得正向提升，平均提升为 3.90 pp。与此同时，平均 metric-empty/unparseable count 从 4550.5 降至 3671.8，对应 rate 从 43.47% 降至 35.07%，下降 8.39 pp。在 benchmark 聚合层面，PGTM weighted 在六个 benchmark 上均取得更高的四 seed 平均准确率，说明该现象并非由单一数据集的异常提升驱动。</p>
+<p><strong>表 2：200-step matched-seed 主结果。</strong></p>
+<table><thead><tr><th style="text-align:right">Seed</th><th style="text-align:right">Dense JSD</th><th style="text-align:right">PGTM weighted</th><th style="text-align:right">Delta Acc</th><th style="text-align:right">Dense Metric-empty</th><th style="text-align:right">PGTM Metric-empty</th><th style="text-align:right">Delta</th></tr></thead><tbody><tr><td style="text-align:right">42</td><td style="text-align:right">26.00</td><td style="text-align:right">27.65</td><td style="text-align:right">+1.65</td><td style="text-align:right">4308</td><td style="text-align:right">3844</td><td style="text-align:right">-464</td></tr><tr><td style="text-align:right">43</td><td style="text-align:right">25.82</td><td style="text-align:right">30.35</td><td style="text-align:right">+4.53</td><td style="text-align:right">4223</td><td style="text-align:right">3255</td><td style="text-align:right">-968</td></tr><tr><td style="text-align:right">44</td><td style="text-align:right">22.30</td><td style="text-align:right">28.18</td><td style="text-align:right">+5.88</td><td style="text-align:right">4928</td><td style="text-align:right">3653</td><td style="text-align:right">-1275</td></tr><tr><td style="text-align:right">45</td><td style="text-align:right">23.87</td><td style="text-align:right">27.38</td><td style="text-align:right">+3.52</td><td style="text-align:right">4743</td><td style="text-align:right">3935</td><td style="text-align:right">-808</td></tr><tr><td style="text-align:right">Mean</td><td style="text-align:right">24.50</td><td style="text-align:right">28.39</td><td style="text-align:right">+3.90</td><td style="text-align:right">4550.5</td><td style="text-align:right">3671.8</td><td style="text-align:right">-878.8</td></tr></tbody></table>
+<p>这一结果支持本文的核心判断：在 on-policy completion 内部重新分配 token-level supervision，具有跨 seed、跨 benchmark 的短程收益倾向。这里的 claim 是“PGTM 暴露了可复现的 selective signal”，而不是“PGTM 在所有训练阶段都优于 dense JSD”。作为补充，floor10 变体在 seed42 的 matched200 读数为 29.47，seed43--45 的对应均值为 35.62；四个可用读数合并约为 34.09。这个更高的短程读数同时伴随明显的 seed 敏感性，且不同 seed 来自不同 run 来源，因此本文将其称为 strong short-horizon candidate，而不是稳定的多 seed 估计。后文的 schedule 和长程实验分别检验该信号如何稳定化，以及它在哪些训练阶段会失效。</p>
+<h3 id="53-200-step-compute-aligned-消融">5.3 200-Step Compute-Aligned 消融</h3>
+<p>表 3 给出另一组 200-step compute-aligned 消融，用于比较 PGTM weighted、PGTM combined 和 AntiSD 等目标形式。PGTM weighted 将 dense JSD 的 macro accuracy 从 26.00 提高到 27.65，并将 metric-empty/unparseable count 从 4308 降到 3844。PGTM combined 也降低 metric-empty/unparseable count，但精度提升小于 weighted。AntiSD 明显失稳，macro accuracy 下降到 14.38，metric-empty/unparseable count 增加到 5915。</p>
+<p><strong>表 3：200-step compute-aligned 目标形式消融。</strong></p>
+<table><thead><tr><th>Method</th><th style="text-align:right">GSM8K</th><th style="text-align:right">MATH</th><th style="text-align:right">Minerva</th><th style="text-align:right">Gaokao</th><th style="text-align:right">College</th><th style="text-align:right">Olympiad</th><th style="text-align:right">Mean Acc</th><th style="text-align:right">Metric-empty/unparseable</th></tr></thead><tbody><tr><td>Dense JSD</td><td style="text-align:right">32.8</td><td style="text-align:right">38.3</td><td style="text-align:right">9.2</td><td style="text-align:right">25.7</td><td style="text-align:right">31.6</td><td style="text-align:right">18.4</td><td style="text-align:right">26.00</td><td style="text-align:right">4308</td></tr><tr><td>PGTM weighted</td><td style="text-align:right">35.3</td><td style="text-align:right">42.4</td><td style="text-align:right">10.7</td><td style="text-align:right">28.8</td><td style="text-align:right">31.1</td><td style="text-align:right">17.6</td><td style="text-align:right">27.65</td><td style="text-align:right">3844</td></tr><tr><td>PGTM combined</td><td style="text-align:right">37.1</td><td style="text-align:right">41.5</td><td style="text-align:right">7.7</td><td style="text-align:right">26.8</td><td style="text-align:right">31.6</td><td style="text-align:right">16.0</td><td style="text-align:right">26.78</td><td style="text-align:right">3958</td></tr><tr><td>AntiSD</td><td style="text-align:right">17.9</td><td style="text-align:right">24.2</td><td style="text-align:right">4.0</td><td style="text-align:right">16.9</td><td style="text-align:right">7.3</td><td style="text-align:right">16.0</td><td style="text-align:right">14.38</td><td style="text-align:right">5915</td></tr></tbody></table>
+<p>这一结果与 matched-seed 主结果一致：PGTM 的收益并非只体现在 accuracy 上，metric-empty/unparseable rate 也同步下降。PGTM combined 不如纯 weighted 分支，提示额外的 dense 分支并不会自动带来更好的短程结果；dense anchoring 的作用需要结合训练时长、floor 和 schedule 一起分析。</p>
+<h3 id="54-loss-scale-matched-control">5.4 Loss-Scale Matched Control</h3>
+<p>当前 PGTM 实现使用：</p>
+<p>$$ \mathcal{L}_{\mathrm{PGTM}} = \frac{\sum_t m_t w_t \mathrm{JSD}_t}{\sum_t m_t}, $$</p>
+<p>而不是用 $\sum_t m_t w_t$ 归一化。因此，raw PGTM 同时改变了两个因素：一方面改变 token 之间的相对监督强度，另一方面由于 mapped weight 的平均值低于 1，整体 loss/gradient scale 也低于 dense JSD。训练期 logging 中 floor10 分支的 valid-token weight mean 约为 0.119，这说明只报告 raw PGTM 不能完全排除整体尺度差异的影响。</p>
+<p>为区分这两个因素，我们补充比较逐样本 <code>valid_mean</code> 归一化与原始设置。前者将每个样本的有效 token 权重均值设为 1，但也会重新改变样本之间的相对贡献；理想的 batch-level control 则是在整个 batch 的 valid tokens 上令权重均值为 1，从而尽量保留 token-level relative weighting。当前实现已支持 <code>batch_mean</code>，但本地没有对应的完整训练评测结果，因此本文不将其写成已验证的实验结论。</p>
+<table><thead><tr><th>Setting</th><th style="text-align:right">Mean Acc</th><th style="text-align:right">Metric-empty/unparseable</th><th style="text-align:right">Rate</th><th>Interpretation</th></tr></thead><tbody><tr><td>Dense JSD @200</td><td style="text-align:right">26.00</td><td style="text-align:right">4308</td><td style="text-align:right">41.15%</td><td>dense reference</td></tr><tr><td>PGTM weighted, raw</td><td style="text-align:right">27.65</td><td style="text-align:right">3844</td><td style="text-align:right">36.72%</td><td>selectivity + lower aggregate scale</td></tr><tr><td>PGTM weighted, valid_mean</td><td style="text-align:right">21.22</td><td style="text-align:right">5064</td><td style="text-align:right">48.37%</td><td>scale normalized per sample, but worse</td></tr><tr><td>PGTM combined, raw</td><td style="text-align:right">26.78</td><td style="text-align:right">3958</td><td style="text-align:right">37.81%</td><td>dense anchor + raw PGTM</td></tr><tr><td>PGTM combined, valid_mean</td><td style="text-align:right">22.92</td><td style="text-align:right">4847</td><td style="text-align:right">46.30%</td><td>per-sample normalization still worse</td></tr></tbody></table>
+<p><code>valid_mean</code> 没有改善结果，反而使 weighted 分支的 accuracy 从 27.65 降至 21.22、metric-empty/unparseable rate 从 36.72% 升至 48.37%；combined 分支也呈相同方向。因此，现有证据支持“PGTM 的收益不能简单归因于较小的整体 loss scale”，但还不足以证明 token selection 已被完全 scale-matched 隔离。后续应补跑 batch-level <code>batch_mean</code> control，并报告 raw/normalized loss、token-weight distribution 与 paired per-sample correctness。</p>
+<h3 id="55-短程-bootstrap-稳健性">5.5 短程 Bootstrap 稳健性</h3>
+<p>我们对 200-step PGTM weighted 与 dense JSD 的六 benchmark 聚合结果进行了低成本 bootstrap。Benchmark-level resampling 给出 +1.65 pp 的平均提升，95% CI 为 [0.217, 3.067] pp；aggregate-binomial bootstrap 的 95% CI 为 [-0.043, 3.371] pp，略跨过 0。metric-empty/unparseable count 的下降更稳定，观测差值为 -464，bootstrap 95% CI 为 [-602, -325]。</p>
+<p>该分析针对的是表 3 的单次 compute-aligned 对比，说明 accuracy 改善可能不是纯 benchmark composition artifact，但不替代 matched-seed 证据，也不能被写成严格的 per-sample 显著性检验。相比之下，metric-empty/unparseable 改善是更稳定的短程现象。</p>
+<p><img src="figures/pgtm_200step_bootstrap.png" alt="200-step bootstrap" /></p>
+<p><strong>图 3：200-step 短程信号的 bootstrap 分析。</strong> Benchmark-level resampling 对 accuracy 给出正向区间，但 aggregate-binomial 区间略跨过 0；metric-empty/unparseable 的下降区间更稳定。因此，该图支持短程方向性信号，而不是严格的 per-sample 显著性结论。</p>
+<h3 id="56-600-step-floor-to-dense-schedule">5.6 600-Step Floor-to-Dense Schedule</h3>
+<p>由于 fixed PGTM 在长程训练中可能过度依赖 noisy high-gap token，我们进一步测试 floor10-to-JSD linear decay。该设置在 PGTM 权重中保留 0.10 floor，并在 600 steps 内逐渐将 PGTM 分支权重衰减到 0，同时保留 dense JSD anchor。</p>
+<p>在四 seed matched setting 中，dense JSD 的 mean accuracy 为 23.80，floor10-to-JSD decay 为 26.30，平均提升 +2.50 pp。metric-empty/unparseable count 从 5015.5 降到 4447.0，rate 从 47.91% 降到 42.48%，下降 5.43 pp。schedule variant 的 seed 间标准差为 3.64，低于 dense JSD 的 5.27，但仍存在较大 seed variance；因此更稳妥的结论是它是中程方向性候选，而不是已被充分验证的稳定优势。</p>
+<p><strong>表 4：600-step matched-seed schedule 对比。</strong></p>
+<table><thead><tr><th style="text-align:right">Seed</th><th style="text-align:right">Dense Mean</th><th style="text-align:right">Dense Metric-empty</th><th style="text-align:right">Decay Mean</th><th style="text-align:right">Decay Metric-empty</th><th style="text-align:right">Delta Mean</th><th style="text-align:right">Delta</th></tr></thead><tbody><tr><td style="text-align:right">42</td><td style="text-align:right">18.13</td><td style="text-align:right">6141</td><td style="text-align:right">20.87</td><td style="text-align:right">5600</td><td style="text-align:right">+2.74</td><td style="text-align:right">-541</td></tr><tr><td style="text-align:right">43</td><td style="text-align:right">26.10</td><td style="text-align:right">4514</td><td style="text-align:right">27.73</td><td style="text-align:right">4163</td><td style="text-align:right">+1.63</td><td style="text-align:right">-351</td></tr><tr><td style="text-align:right">44</td><td style="text-align:right">21.02</td><td style="text-align:right">5753</td><td style="text-align:right">28.08</td><td style="text-align:right">4033</td><td style="text-align:right">+7.07</td><td style="text-align:right">-1720</td></tr><tr><td style="text-align:right">45</td><td style="text-align:right">29.97</td><td style="text-align:right">3654</td><td style="text-align:right">28.53</td><td style="text-align:right">3992</td><td style="text-align:right">-1.43</td><td style="text-align:right">+338</td></tr><tr><td style="text-align:right">Mean</td><td style="text-align:right">23.80</td><td style="text-align:right">5015.5</td><td style="text-align:right">26.30</td><td style="text-align:right">4447.0</td><td style="text-align:right">+2.50</td><td style="text-align:right">-568.5</td></tr></tbody></table>
+<p>四个 seed 中有三个 seed 的 accuracy 高于 dense JSD，seed45 仍反向（-1.43 pp），说明 schedule 的改善不是逐 seed 稳定复现。现有 bootstrap 结果基于 seed43--45 的三 seed/benchmark 重采样，accuracy 95% interval 为 [-1.35, +7.19] pp，仍跨过 0；它只能作为补充的保守统计边界，不能替代四 seed aggregate，也不能写成统计显著优势。因此，600-step schedule 应被写成方向性更好的中程稳定化候选，而非已经显著优于 dense JSD 的最终方法。</p>
+<p><img src="figures/pgtm_schedule_600_bootstrap.png" alt="600-step schedule bootstrap" /></p>
+<p><strong>图 4：600-step schedule 的 matched-seed bootstrap。</strong> 四 seed aggregate 提供正向的中程读数，但现有 bootstrap 仅覆盖 seed43--45，accuracy 区间跨过 0；图中结果应理解为 promising but inconclusive 的方向性证据。</p>
+<h3 id="57-300-step-schedulefloor-网格">5.7 300-Step Schedule/Floor 网格</h3>
+<p>为检验中程稳定化是否依赖某个单独的 floor 或 schedule，我们在 seed 42 上运行了 3 个 floor（0.05、0.10、0.15）与 3 个 schedule（linear decay、cosine decay、early-then-off）的九格实验。单个最优 cell 是 <code>floor=0.15 + linear_decay</code>，macro accuracy 为 29.53、metric-empty/unparseable rate 为 33.03%。更重要的是，按 floor 聚合后，linear decay 的平均 macro accuracy 为 28.39，优于 cosine decay 的 25.26 和 early-then-off 的 25.24；其平均 metric-empty/unparseable rate 也最低（36.85% vs. 43.02%/44.17%）。</p>
+<p>这组结果提供了一个比单点最优更有价值的设计证据：平滑衰减是跨 floor 更稳健的选择，但并非逐点支配其他 schedule。因此，我们将 linear decay 作为 600-step 实验的稳定化候选，而不把九格中的最佳 cell 直接当作最终方法性能。</p>
+<p><img src="figures/pgtm_schedule_300_grid.png" alt="300-step schedule/floor grid" /></p>
+<p><strong>图 5：300-step floor/schedule 网格。</strong> 图中同时呈现不同 floor 与 schedule 的 accuracy 和 metric-empty/unparseable 结果；linear decay 的跨 floor 聚合表现最好，但网格仍是 single-seed 设计筛选证据。</p>
+<h3 id="58-长程边界1030-step-结果">5.8 长程边界：1030-Step 结果</h3>
+<p>1030-step 结果给出了 PGTM 的关键边界。Dense JSD @1030 的 macro accuracy 为 34.07，metric-empty/unparseable count 为 3057；PGTM weighted / OPSD long-run 约为 30.15，metric-empty/unparseable count 为 3677；floor10-to-JSD decay @1030 为 28.48，metric-empty/unparseable count 为 4291。三项结果来自独立 long-run run/checkpoint，并沿用相同的六基准评估协议；它们用于刻画长程边界，不应被理解为同一 optimizer resume 下的严格最终排行榜。换言之，600-step schedule 的正信号不能直接外推到 1030-step。</p>
+<p><strong>表 5：1030-step 长程边界。</strong></p>
+<table><thead><tr><th>Method</th><th style="text-align:right">Mean Acc</th><th style="text-align:right">Metric-empty/unparseable</th><th style="text-align:right">Metric-empty Rate</th><th>结论</th></tr></thead><tbody><tr><td>Dense JSD @1030</td><td style="text-align:right">34.07</td><td style="text-align:right">3057</td><td style="text-align:right">29.20%</td><td>长程 anchor</td></tr><tr><td>PGTM weighted / OPSD @1030</td><td style="text-align:right">30.15</td><td style="text-align:right">3677</td><td style="text-align:right">35.12%</td><td>fixed weighting 仍落后</td></tr><tr><td>Floor10 -&gt; JSD decay @1030</td><td style="text-align:right">28.48</td><td style="text-align:right">4291</td><td style="text-align:right">40.99%</td><td>schedule 不可直接外推</td></tr></tbody></table>
+<p>这个负结果是本文叙事中的重要组成部分。它说明 PGTM 不是 dense JSD 的简单替代品，而是一种早期显示正向信号、中程仍需稳定化、长程边界尚未解决的 selective signal。若不承认这一点，论文很容易被 dense JSD 长程结果反驳；正面写出该边界，反而能使本文成为对 privileged distillation 训练动态的完整研究。</p>
+<h2 id="6-分析">6. 分析</h2>
+<h3 id="61-privileged-gap-到底选择了什么-token">6.1 Privileged Gap 到底选择了什么 Token？</h3>
+<p>图 6 汇总了 H1 诊断集中不同 gap definition 的 high-weight top tokens 类型分布。Original gap 和 purified gap 的 top tokens 主要由 ordinary word 和 other symbols 构成，reasoning-like share 分别只有 5.8% 和 5.2%。Question-conditioned 和 reference-only gap 的 reasoning-like share 提升到 14.1% 和 14.8%，其中 numeric token 占比明显更高，但整体仍远非纯推理 token detector。</p>
+<p><img src="figures/coling_gap_definition_taxonomy.png" alt="Gap definition taxonomy" /></p>
+<p><strong>图 6：不同 privileged-gap definition 的 high-weight token taxonomy。</strong> Original 和 purified gap 主要由普通词和符号组成，说明 raw gap 不能直接解释为关键推理 token。Question-conditioned 和 reference-only gap 提高了 reasoning-like token 比例，但仍有大量 neutral token。这支持本文将 PGTM 定位为 noisy importance estimator。</p>
+<p>这一发现直接限制了 PGTM 的 claim 范围。PGTM 可以说“利用 privileged context sensitivity 进行 token-level weighting”，但不能说“自动发现关键推理 token”。因此，purification、floor 和 schedule 不是额外 trick，而是应对 gap noise 的必要组件。</p>
+<h3 id="62-为什么不用-signed-reversal">6.2 为什么不用 Signed Reversal？</h3>
+<p>图 7 给出了 H2 signed vs unsigned gap decomposition。Unsigned original top tokens、positive signed-gap top tokens 和 negative signed-gap top tokens 的 useful-type share 分别为 79.7%、79.5% 和 78.6%；positive signed-gap bucket 中 word 占 72.8%，numeric、math-symbol 和 connector 合计约 6.7%，artifact share 约为 1.2%。这说明 positive signed shift 并不主要对应格式 artifact 或 shortcut，但“useful-type”这一统计不能等同于 reasoning-token share。</p>
+<p><img src="figures/coling_signed_unsigned_risk.png" alt="Signed unsigned risk" /></p>
+<p><strong>图 7：Signed reversal 的误伤风险。</strong> Positive signed-gap top tokens 不是 artifact-dominated；其中大部分是 ordinary word，另有一部分 numeric、math-symbol 和 connector。若将 positive privileged shift 直接反转，模型可能排斥大量仍具语义或代数价值的 token。PGTM 因此采用 unsigned gap 作为 importance weight，并保持 privileged teacher 作为蒸馏方向。</p>
+<p>这个结果解释了 AntiSD 在表 3 中的失稳。AntiSD 的 macro accuracy 只有 14.38，metric-empty/unparseable count 达到 5915，missing marker 和 code block leakage 也明显恶化。其问题不只是一个 baseline 分数低，而是 signed reversal 的设计假设在当前数学推理设置下不可靠。</p>
+<h3 id="63-个案分析高-gap-token-与失败模式">6.3 个案分析：高 Gap Token 与失败模式</h3>
+<p>定性案例显示，高 gap token 有时确实落在计算动作、数值、变量和结构转换处。例如在 GSM8K 个案中，<code>Calculate</code>、<code>Average</code>、<code>difference</code> 等 token 获得较高权重；在 OlympiadBench 个案中，<code>final</code>、<code>number</code>、数值 token 和问题条件相关词也出现在 top positions。此类现象支持 PGTM 的基本机制直觉：privileged context 会改变教师对某些语义位置的判断。</p>
+<p><img src="figures/pgtm_case_study_token_weights.png" alt="Case study" /></p>
+<p><strong>图 8：高 gap token 的定性案例。</strong> 示例显示 privileged gap 有时落在计算动作、数值和结构转换处，但也会覆盖普通词、问题条件词和答案格式相关位置。因此，该图用于说明机制直觉与失败模式，不应被解读为对 reasoning-token 定位能力的统计证明。</p>
+<p>但这些案例也暴露了边界。多个样本虽然自然生成了解题过程，却缺少 <code>\boxed{}</code> 或 <code>####</code> marker，导致严格评测器无法解析最终答案；另一些样本在 max completion length 附近被截断，或出现 Markdown/code-block 形式漂移。这说明 PGTM 影响的不只是 reasoning token，也会改变输出格式和终止行为。选择性蒸馏若没有 dense anchor 和格式稳定化，很容易从“更关注关键信号”变成“放大少数高 gap 位置的副作用”。</p>
+<h3 id="64-输出-artifact-是训练稳定性的核心问题">6.4 输出 Artifact 是训练稳定性的核心问题</h3>
+<p>输出 artifact 不是评测脚本的小问题，而是 PGTM 长程训练失败的重要表征。1030-step floor10-to-JSD decay 的 average words 为 1247.5，missing marker 为 34.9%，code block leakage 为 13.3%。当我们在 evaluation-time 加入 no-code-fence stop 后，code block leakage 从 13.3% 降为 0.0%，但 macro accuracy 从 28.48 降到 25.15，missing marker 从 34.9% 升到 45.1%。</p>
+<p><img src="figures/pgtm_artifact_quality_followup.png" alt="Artifact quality" /></p>
+<p><strong>图 9：输出 artifact 与评测质量的权衡。</strong> no-code-fence stop 可以定向降低 code-block leakage，但同时可能损害答案 marker 和 macro accuracy；该图将 artifact 视为训练稳定性指标，而不是单纯的评测脚本噪声。</p>
+<p>这说明简单 hard stop 能定向压制一种 artifact，却会截断部分仍可能产生正确答案的生成。更合适的后续方向不是在 decoding 阶段粗暴停止，而是在 logits-level 或 training objective 中对代码块 token、答案 marker 和终止行为做更细粒度的控制。</p>
+<h2 id="7-消融实验">7. 消融实验</h2>
+<h3 id="71-gap-definition">7.1 Gap Definition</h3>
+<p>Original gap 最贴近训练时可直接使用的信号，但 taxonomy 显示其 reasoning-like share 较低。Purified gap 能帮助诊断 reference-only shortcut，却并未显著提高 reasoning-like share。Question-conditioned 和 reference-only gap 更容易突出题面数值和数学符号，但它们也会选中普通名词和题面 token。因此，gap definition 的作用应被写成诊断和稳定化，而非证明某个 gap 已经完美定位推理 token。</p>
+<h3 id="72-weight-floor-与-schedule">7.2 Weight Floor 与 Schedule</h3>
+<p>第 5.7 节已经给出 300-step floor/schedule grid 的整体结果。这里进一步列出九个 cell，便于复现实验选择：<code>floor=0.15 + linear_decay</code> 是单个最优 cell，macro accuracy 为 29.53，metric-empty/unparseable rate 为 33.03%；跨 floor 聚合时，linear_decay 的平均 macro accuracy 为 28.39，高于 cosine_decay 的 25.26 和 early_then_off 的 25.24，同时平均 metric-empty/unparseable rate 也最低。</p>
+<p><strong>表 6：300-step floor/schedule grid。</strong></p>
+<table><thead><tr><th style="text-align:right">Rank</th><th style="text-align:right">Floor</th><th>Schedule</th><th style="text-align:right">Macro Acc</th><th style="text-align:right">Metric-empty</th><th style="text-align:right">Metric-empty Rate</th></tr></thead><tbody><tr><td style="text-align:right">1</td><td style="text-align:right">0.15</td><td>linear_decay</td><td style="text-align:right">29.53</td><td style="text-align:right">3458</td><td style="text-align:right">33.03%</td></tr><tr><td style="text-align:right">2</td><td style="text-align:right">0.10</td><td>cosine_decay</td><td style="text-align:right">28.83</td><td style="text-align:right">3857</td><td style="text-align:right">36.84%</td></tr><tr><td style="text-align:right">3</td><td style="text-align:right">0.05</td><td>linear_decay</td><td style="text-align:right">28.62</td><td style="text-align:right">3879</td><td style="text-align:right">37.05%</td></tr><tr><td style="text-align:right">4</td><td style="text-align:right">0.10</td><td>early_then_off</td><td style="text-align:right">28.33</td><td style="text-align:right">4033</td><td style="text-align:right">38.52%</td></tr><tr><td style="text-align:right">5</td><td style="text-align:right">0.10</td><td>linear_decay</td><td style="text-align:right">27.03</td><td style="text-align:right">4235</td><td style="text-align:right">40.45%</td></tr><tr><td style="text-align:right">6</td><td style="text-align:right">0.05</td><td>cosine_decay</td><td style="text-align:right">26.95</td><td style="text-align:right">3983</td><td style="text-align:right">38.05%</td></tr><tr><td style="text-align:right">7</td><td style="text-align:right">0.05</td><td>early_then_off</td><td style="text-align:right">24.03</td><td style="text-align:right">4742</td><td style="text-align:right">45.30%</td></tr><tr><td style="text-align:right">8</td><td style="text-align:right">0.15</td><td>early_then_off</td><td style="text-align:right">23.35</td><td style="text-align:right">5098</td><td style="text-align:right">48.70%</td></tr><tr><td style="text-align:right">9</td><td style="text-align:right">0.15</td><td>cosine_decay</td><td style="text-align:right">19.98</td><td style="text-align:right">5672</td><td style="text-align:right">54.18%</td></tr></tbody></table>
+<p>该结果支持“weight floor + 平滑衰减”比 abruptly off 更稳。但它仍是 single-seed 300-step grid，适合用于解释超参数选择，不适合单独作为最终方法优越性的证据。</p>
+<h3 id="73-artifact-gate">7.3 Artifact Gate</h3>
+<p>Template artifact gate 在 200-step 多 seed 结果中给出较高 accuracy 和较低 metric-empty/unparseable rate。seed 42/43/44 的 mean accuracy 分别为 35.97、33.78 和 27.90，三 seed 均值为 32.55；平均 metric-empty/unparseable count 为 2959.7。这个结果说明 artifact-aware weighting 可能是 PGTM 稳定化的重要方向。</p>
+<p>不过，artifact gate 并未完全解决所有格式问题。例如 code block rate 仍在 15.3% 到 20.2% 之间变化，说明模板 token 降权和代码块抑制并不是同一个问题。论文中应将 artifact gate 写成稳定性诊断与候选机制，而非最终解决方案。</p>
+<h2 id="8-局限性">8. 局限性</h2>
+<p>首先，raw privileged gap 不是纯推理 token detector。H1 taxonomy 显示，original gap 的 top tokens 主要由普通词和符号构成，reasoning-like share 只有 5.8%。这限制了 PGTM 的解释性 claim：PGTM 可以用于加权蒸馏，但不能直接作为 faithful rationale extraction 方法。</p>
+<p>其次，PGTM 的短程收益不能保证长程优势。200-step 和 600-step 结果支持 PGTM 的 early/mid-horizon signal，但 1030-step 结果显示 fixed weighting 和 floor-to-dense schedule 都仍落后于 dense JSD。loss-scale matched control 也表明，当前已完成的 per-sample <code>valid_mean</code> 归一化并未改善结果，而 batch-level <code>batch_mean</code> 仍需补充实证。本文因此不能声称 PGTM 已经替代 dense OPSD；更准确的结论是，PGTM 暴露了 token-level selective signal，也暴露了该信号的稳定化难题。</p>
+<p>第三，当前证据主要集中在数学推理任务。数学推理的 token taxonomy、答案 marker 和 code-block artifact 与代码生成、多模态问答或 agent trajectory 不完全相同。PGTM 的思想可以迁移到这些场景，但 privileged context 的定义、artifact 类型和 signed shift 风险都需要重新诊断。</p>
+<p>第四，本文尚未在同一模型、同一训练预算和同一评估协议下，与 Purified OPSD、TRACE、FiRe-OPD 或 PACED 等相邻 selective distillation 方法进行直接比较。因此，本文的结论应理解为 privileged-gap token selectivity 的方法与诊断研究，而不是完整的 selective distillation 排行榜。</p>
+<p>第五，当前 bootstrap 分析仍受数据粒度限制。200-step bootstrap 和 600-step schedule bootstrap 使用 benchmark/seed 聚合指标，而不是 per-sample paired correctness labels。因此，统计分析是保守的方向性证据，不能替代真正的多 seed、per-sample paired test。</p>
+<p>第六，50/100-step checkpoint 与 300-step grid 主要用于发现训练阶段规律和筛选设计，当前均为 seed 42 的单 seed 证据，不能单独支撑跨 seed 的最终优越性结论。未来应在选定配置上补充更长训练时长的多 seed checkpoint 和 per-sample paired evaluation。</p>
+<p>最后，artifact mitigation 仍不完善。No-code-fence stop 可以将 code block leakage 降到 0，但会伤害 accuracy 和 marker 可解析性。未来需要更细粒度的 logits-level 控制、答案 marker 保护和训练期 artifact-aware objective。</p>
+<h2 id="9-结论">9. 结论</h2>
+<p>本文提出 PGTM，一种基于 privileged teacher gap 的 token-level selective on-policy distillation 方法。PGTM 的核心思想是：在学生模型生成的同一条 completion 内部，并非所有 token 都应接受等强度蒸馏；教师模型对 privileged context 的敏感性可以作为 token-level importance signal，用于重新分配 JSD 蒸馏强度。</p>
+<p>实验表明，PGTM 的选择性信号在 50/100-step checkpoint 已经出现，并在 200-step matched-seed 设置中跨四颗 seed 保持同方向；floor/schedule 网格和 600-step matched-seed 结果为 smooth decay 与 dense anchoring 的中程稳定化作用提供了方向性证据，但 600-step 只在四颗 seed 中三颗取得更高 accuracy，且 bootstrap 区间跨过 0。loss-scale control 进一步提醒我们，需要区分 token relative weighting 与整体梯度尺度。与此同时，taxonomy、signed/unsigned decomposition、artifact analysis 和 1030-step long-run 结果也显示，privileged gap 有噪声，signed reversal 会误伤 useful-type token，简单 schedule 不能直接解决长程训练漂移。</p>
+<p>因此，本文的主要 takeaway 不是“PGTM 永远优于 dense JSD”，而是：token-level privileged gap 使 on-policy distillation 中的选择性监督信号变得可见；要让该信号真正稳定发挥作用，需要 dense anchoring、smooth schedules 和 artifact-aware controls。PGTM 为 reasoning distillation 提供了一个方法框架，也为后续研究揭示了 selective privileged distillation 的关键边界。</p>
+<h2 id="参考文献已核验的候选">参考文献（已核验的候选）</h2>
+<p>以下条目均已在 arXiv 页面核对题名、首位作者、提交时间和 arXiv 编号；截至 2026 年 9 月 9 日，本文不对这些预印本的会议接收状态作额外断言。</p>
+<ol><li>Siyan Zhao et al. (2026). <em>Self-Distilled Reasoner: On-Policy Self-Distillation for Large Language Models</em>. arXiv:2601.18734. https://arxiv.org/abs/2601.18734</li><li>Jiaxuan Wang et al. (2026). <em>TRACE: Distilling Where It Matters via Token-Routed Self On-Policy Alignment</em>. arXiv:2605.10194. https://arxiv.org/abs/2605.10194</li><li>Yuying Li et al. (2026). <em>Filter, Then Reweight: Rethinking Optimization Granularity in On-Policy Distillation</em>. arXiv:2606.02684. https://arxiv.org/abs/2606.02684</li><li>Yuanda Xu et al. (2026). <em>PACED: Distillation and On-Policy Self-Distillation at the Frontier of Student Competence</em>. arXiv:2603.11178. https://arxiv.org/abs/2603.11178</li><li>Guobin Shen et al. (2026). <em>Anti-Self-Distillation for Reasoning RL via Pointwise Mutual Information</em>. arXiv:2605.11609. https://arxiv.org/abs/2605.11609</li><li>Zhanming Shen et al. (2026). <em>Purified OPSD: On-Policy Self-Distillation Without Losing How to Think</em>. arXiv:2607.02234. https://arxiv.org/abs/2607.02234</li><li>Yifeng Liu et al. (2026). <em>Self-Distilled Policy Gradient</em>. arXiv:2606.04036. https://arxiv.org/abs/2606.04036</li><li>Shenzhi Yang et al. (2026). <em>OPRD: On-Policy Representation Distillation</em>. arXiv:2606.06021. https://arxiv.org/abs/2606.06021</li><li>Meng Wang et al. (2026). <em>Denser != Better: Limits of On-Policy Self-Distillation for Continual Post-Training</em>. arXiv:2607.01763. https://arxiv.org/abs/2607.01763</li><li>Geoffrey Hinton, Oriol Vinyals, and Jeff Dean (2015). <em>Distilling the Knowledge in a Neural Network</em>. arXiv:1503.02531. https://arxiv.org/abs/1503.02531</li><li>J. Lin (1991). <em>Divergence Measures Based on the Shannon Entropy and the Jensen-Shannon Divergence</em>. IEEE Transactions on Information Theory, 37(1), 145-151.</li></ol>
+<p>数据集引用仍需补齐或确认版本：GSM8K、MATH、Minerva/量化推理、Gaokao 2023 EN、OlympiadBench，以及当前项目内部使用的 College Math 划分。尤其是 College Math 的公开来源和具体 split 不能仅凭数据集名称推断，定稿时应根据实际下载版本补充。</p>
+<h2 id="附录-a图表清单">附录 A：图表清单</h2>
+<table><thead><tr><th>编号</th><th>文件</th><th>作用</th></tr></thead><tbody><tr><td>Figure 1</td><td><code>figures/pgtm_method_framework.pdf</code></td><td>方法总览，解释 student rollout、privileged/blind teacher 和 weighted JSD。</td></tr><tr><td>Figure 2</td><td><code>figures/pgtm_checkpoint_trajectory_followup.pdf</code></td><td>支撑 50/100/200/400/600-step 训练阶段证据链；不同点的 run 来源在 caption 中说明。</td></tr><tr><td>Figure 3</td><td><code>figures/pgtm_200step_bootstrap.pdf</code></td><td>支撑 200-step short signal 及其统计边界。</td></tr><tr><td>Figure 4</td><td><code>figures/pgtm_schedule_600_bootstrap.pdf</code></td><td>支撑 600-step schedule 的方向性改进和统计边界。</td></tr><tr><td>Figure 5</td><td><code>figures/pgtm_schedule_300_grid.pdf</code></td><td>支撑 floor/schedule 消融。</td></tr><tr><td>Figure 6</td><td><code>figures/coling_gap_definition_taxonomy.pdf</code></td><td>支撑 raw gap noisy importance estimator 的分析。</td></tr><tr><td>Figure 7</td><td><code>figures/coling_signed_unsigned_risk.pdf</code></td><td>支撑 signed reversal 风险分析。</td></tr><tr><td>Figure 8</td><td><code>figures/pgtm_case_study_token_weights.png</code></td><td>支撑定性案例。</td></tr><tr><td>Figure 9</td><td><code>figures/pgtm_artifact_quality_followup.pdf</code></td><td>支撑 artifact/stability discussion。</td></tr></tbody></table>
+<h2 id="附录-b仍待核验的引用与实验占位">附录 B：仍待核验的引用与实验占位</h2>
+<p>提交前需要查证并补 BibTeX：</p>
+<ol><li>将正文中的作者-年份引用转换为最终投稿格式的 BibTeX。</li><li>核对 GSM8K、MATH、Minerva/量化推理、Gaokao 2023 EN、OlympiadBench 和 College Math 的实际数据版本与 split。</li><li>补充与 PGTM 最直接的同预算对比：Purified OPSD、TRACE、FiRe-OPD 和 PACED/样本级 weighting。当前稿件将这一点明确列为比较边界，不把 PGTM 包装成对这些方法的全面胜出。</li><li>补充 per-sample paired significance，以及更完整的 600/1030-step schedule 多 seed 复现。</li><li>若后续加入跨任务实验，再补充代码生成或多模态问答中的 privileged-gap transfer。</li></ol>
+
+<footer class="aris-footer">
+  Generated by <a href="https://github.com/wanshuiyin/Auto-claude-code-research-in-sleep/blob/main/skills/render-html/SKILL.md">ARIS <code>/render-html</code></a> ·
+  source path <code>paper\COLING论文中文草稿_v2.md</code> ·
+  SHA256 <code>ef8acc73373ac6af</code> ·
+  generated at 2026-09-09 03:10 UTC.
+  This is a generated view — edit the source Markdown, then re-render.
+</footer>
+</main>
+
+</div>
+
+<!-- P0 polish: paper popover host (populated by IIFE below) -->
+<div id="cite-pop" hidden role="dialog" aria-labelledby="cite-pop-title">
+  <button class="cp-close" type="button" aria-label="Close">×</button>
+  <div class="cp-content"></div>
+</div>
+
+<!-- P0 polish: figure lightbox (native <dialog>, graceful fallback) -->
+<dialog class="lightbox" id="figure-lightbox" aria-label="Figure detail">
+  <div class="lb-inner">
+    <button class="lb-close" type="button" aria-label="Close">×</button>
+    <img alt="" />
+    <figcaption></figcaption>
+  </div>
+</dialog>
+
+<!-- P0 polish: paper registry sidecar, embedded by render_html.py (--papers) -->
+<script>window.PAPER_REGISTRY = {};</script>
+
+<!-- P0 polish: interactive enhancements (TOC scrollspy, code-card auto-collapse,
+     paper popovers, figure lightbox, print-restore for <details>, blog-mode H2). -->
+<script>
+(function () {
+  "use strict";
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"})[c];
+    });
+  }
+
+  // --- Feature 5: Print degradation fix ---------------------------------
+  // Force every <details> open during print, restore the pre-print state after.
+  var _stashOpen = [];
+  var _printing = false;
+  window.addEventListener("beforeprint", function () {
+    if (_printing) return;  // guard against multi-fire (Chrome print preview)
+    _printing = true;
+    _stashOpen = [];
+    document.querySelectorAll("details:not([open])").forEach(function (d) {
+      _stashOpen.push(d);
+      d.open = true;
+    });
+  });
+  window.addEventListener("afterprint", function () {
+    _stashOpen.forEach(function (d) { if (d.isConnected) d.open = false; });
+    _stashOpen = [];
+    _printing = false;
+  });
+
+  // --- Feature 3: TOC scrollspy -----------------------------------------
+  var tocLinks = [].slice.call(document.querySelectorAll("nav.toc a"));
+  var headings = tocLinks.map(function (a) {
+    var id = a.getAttribute("href").replace(/^#/, "");
+    return document.getElementById(id);
+  }).filter(Boolean);
+  if (headings.length && typeof IntersectionObserver !== "undefined") {
+    var linkById = new Map();
+    headings.forEach(function (h, i) { linkById.set(h.id, tocLinks[i]); });
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        tocLinks.forEach(function (l) { l.classList.remove("active"); });
+        var lk = linkById.get(en.target.id);
+        if (lk) lk.classList.add("active");
+      });
+    }, { rootMargin: "-15% 0px -75% 0px" });
+    headings.forEach(function (h) { io.observe(h); });
+  }
+
+  // --- Feature 1: Long-code auto-collapse -------------------------------
+  var COLLAPSE_THRESHOLD = 30;
+
+  function wrapCodeCard(pre, openByDefault) {
+    if (!pre || pre.closest("details.code-card")) return;
+    var code = pre.querySelector("code");
+    if (!code) return;
+    var lines = code.textContent.replace(/\n+$/, "").split("\n").length;
+    var det = document.createElement("details");
+    det.className = "code-card";
+    det.open = openByDefault;
+    var sum = document.createElement("summary");
+    function updateSummary() {
+      sum.textContent = (det.open ? "▾ Collapse code · " : "▸ Expand code · ") + lines + " lines";
+    }
+    updateSummary();
+    det.addEventListener("toggle", updateSummary);
+    pre.parentNode.insertBefore(det, pre);
+    det.appendChild(sum);
+    det.appendChild(pre);
+  }
+
+  // Honor explicit per-block flags first.
+  document.querySelectorAll("pre[data-collapse]").forEach(function (pre) {
+    var flag = pre.getAttribute("data-collapse");
+    if (flag === "collapsed") wrapCodeCard(pre, false);
+    // "open" → leave fully expanded, do not wrap.
+  });
+  // Then auto-wrap long unflagged blocks.
+  document.querySelectorAll("pre > code").forEach(function (code) {
+    var pre = code.closest("pre");
+    if (!pre || pre.closest("details") || pre.hasAttribute("data-collapse")) return;
+    var lines = code.textContent.replace(/\n+$/, "").split("\n").length;
+    if (lines >= COLLAPSE_THRESHOLD) wrapCodeCard(pre, false);
+  });
+
+  // --- Feature 10: Figure lightbox --------------------------------------
+  var lightbox = document.getElementById("figure-lightbox");
+  if (lightbox) {
+    var lbImg = lightbox.querySelector("img");
+    var lbCap = lightbox.querySelector("figcaption");
+    var lbClose = lightbox.querySelector(".lb-close");
+    function openLightbox(srcImg) {
+      lbImg.src = srcImg.src;
+      lbImg.alt = srcImg.alt || "";
+      var cap = srcImg.closest("figure") ? srcImg.closest("figure").querySelector("figcaption") : null;
+      lbCap.textContent = cap ? cap.textContent : "";
+      lbCap.hidden = !cap;
+      if (typeof lightbox.showModal === "function") lightbox.showModal();
+      else lightbox.hidden = false;
+    }
+    function closeLightbox() {
+      if (typeof lightbox.close === "function") lightbox.close();
+      else lightbox.hidden = true;
+    }
+    document.querySelectorAll("main figure img, main > p > img").forEach(function (img) {
+      if (img.closest("dialog")) return;
+      img.style.cursor = "zoom-in";
+      img.addEventListener("click", function () { openLightbox(img); });
+    });
+    if (lbClose) lbClose.addEventListener("click", closeLightbox);
+    lightbox.addEventListener("click", function (e) {
+      // Backdrop click closes; clicks inside .lb-inner do not bubble here.
+      if (e.target === lightbox) closeLightbox();
+    });
+  }
+
+  // --- Feature 2: Paper popover -----------------------------------------
+  var PAPERS = window.PAPER_REGISTRY || {};
+  var pop = document.getElementById("cite-pop");
+  var popContent = pop ? pop.querySelector(".cp-content") : null;
+  var popClose = pop ? pop.querySelector(".cp-close") : null;
+  var popTrigger = null;
+
+  function showPopover(el) {
+    var key = el.dataset.ref;
+    var info = PAPERS[key];
+    if (!info || !pop || !popContent) return;
+    popContent.innerHTML =
+      '<div class="cp-title" id="cite-pop-title">' + escapeHtml(info.title || key) + '</div>' +
+      (info.authors
+        ? '<div class="cp-meta">' + escapeHtml(info.authors) +
+            (info.date ? ' · ' + escapeHtml(info.date) : '') +
+            (info.inst ? ' · ' + escapeHtml(info.inst) : '') + '</div>'
+        : '') +
+      (info.key ? '<div class="cp-key">' + escapeHtml(info.key) + '</div>' : '') +
+      (info.arxiv
+        ? '<a class="cp-link" href="https://arxiv.org/abs/' + encodeURIComponent(info.arxiv) +
+          '" target="_blank" rel="noopener">arXiv ' + escapeHtml(info.arxiv) + ' ↗</a>'
+        : '');
+    var r = el.getBoundingClientRect();
+    pop.hidden = false;  // unhide first so offsetHeight is measurable
+    var margin = 16;
+    var popWidth = Math.min(360, Math.max(0, window.innerWidth - margin * 2));
+    var popHeight = Math.min(pop.offsetHeight || 200, Math.max(0, window.innerHeight - margin * 2));
+    pop.style.left = Math.max(margin, Math.min(r.left, window.innerWidth - popWidth - margin)) + "px";
+    pop.style.top = Math.max(margin, Math.min(r.bottom + 8, window.innerHeight - popHeight - margin)) + "px";
+    popTrigger = el;
+    if (popClose) popClose.focus();
+  }
+  function hidePopover() {
+    if (pop) pop.hidden = true;
+    if (popTrigger) popTrigger.focus();
+    popTrigger = null;
+  }
+  document.querySelectorAll("[data-ref]").forEach(function (el) {
+    el.setAttribute("tabindex", "0");
+    el.setAttribute("role", "button");
+    el.addEventListener("click", function (e) { e.stopPropagation(); showPopover(el); });
+    el.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); showPopover(el); }
+    });
+  });
+  if (popClose) popClose.addEventListener("click", hidePopover);
+  document.addEventListener("click", function (e) {
+    if (pop && !pop.hidden && !pop.contains(e.target) && !e.target.matches("[data-ref]")) hidePopover();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && pop && !pop.hidden) hidePopover();
+  });
+
+  // --- Feature 7: Blog-mode active-H2 highlight (opt-in) ----------------
+  if (document.body.classList.contains("aris-blog")) {
+    var h2s = [].slice.call(document.querySelectorAll("main h2"));
+    if (h2s.length && typeof IntersectionObserver !== "undefined") {
+      var io2 = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          if (en.isIntersecting) {
+            h2s.forEach(function (h) { h.classList.remove("aris-active-h2"); });
+            en.target.classList.add("aris-active-h2");
+          }
+        });
+      }, { rootMargin: "-15% 0px -75% 0px" });
+      h2s.forEach(function (h) { io2.observe(h); });
+    }
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,28 @@
+topic_id: H6_200step_short_signal_bootstrap
+created: 2026-07-27
+method: PGTM weighted
+baseline: Baseline JSD
+setting:
+  train_steps: 200
+  max_completion_length: 512
+  benchmarks:
+    - GSM8K
+    - MATH
+    - Minerva Math
+    - Gaokao2023EN
+    - College Math
+    - OlympiadBench
+resampling:
+  bootstrap_iterations: 50000
+  random_seed: 42
+  modes:
+    - benchmark_macro_delta
+    - aggregate_binomial_delta
+    - empty_delta
+inputs:
+  metrics_csv: data/diagnostics/pgtm_200step_core_metrics.csv
+outputs:
+  report_md: to_human/pgtm_200step_bootstrap_report.md
+  summary_json: data/diagnostics/pgtm_200step_bootstrap_summary.json
+  samples_csv: data/diagnostics/pgtm_200step_bootstrap_samples.csv
+  figure_prefix: to_human/figures/pgtm_200step_bootstrap

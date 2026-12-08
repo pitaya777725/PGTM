@@ -1,5 +1,7 @@
 # Z-Guided SFT + RL Training
 
+本地归档备份与恢复方法见 [backup/README.md](backup/README.md)。
+
 基于拟合置信度指标 Z 的分样本 SFT+RL 训练流程。
 
 ## 项目结构

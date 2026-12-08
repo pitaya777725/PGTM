@@ -1,0 +1,11 @@
+{
+    "num_samples": 1319,
+    "num_scores": 1319,
+    "timeout_samples": 0,
+    "empty_samples": 531,
+    "acc": 43.8,
+    "all_acc": [
+        43.8
+    ],
+    "mean_acc": 43.8
+}

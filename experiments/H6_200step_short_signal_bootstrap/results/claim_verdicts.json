@@ -1,0 +1,18 @@
+[
+  {
+    "claim_id": "C1",
+    "verdict": "weakly_supported",
+    "theory_support": "PGTM should focus distillation on high-privilege-gap tokens and improve short-horizon efficiency.",
+    "experimental_support": "Benchmark bootstrap gives a positive 95% CI for mean accuracy delta: [0.217, 3.067] pp.",
+    "comparison": "PGTM weighted @200 improves mean accuracy over Baseline JSD @200 by +1.65 pp.",
+    "limitations": "Aggregate-binomial bootstrap CI slightly crosses zero; no per-sample eval records or true multi-seed checkpoints are available locally."
+  },
+  {
+    "claim_id": "C2",
+    "verdict": "supported_for_existing_run",
+    "theory_support": "Selective token weighting may reduce low-value dense-distillation pressure that contributes to empty responses.",
+    "experimental_support": "Empty-response bootstrap delta is strongly negative: mean -463.8, 95% CI [-602, -325].",
+    "comparison": "PGTM weighted @200 has 3844 empty responses vs 4308 for Baseline JSD @200.",
+    "limitations": "This is based on one seed per method and aggregate empty counts."
+  }
+]

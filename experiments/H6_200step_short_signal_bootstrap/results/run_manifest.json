@@ -1,0 +1,17 @@
+{
+  "topic_id": "H6_200step_short_signal_bootstrap",
+  "created": "2026-07-27",
+  "command": "python scripts/diagnostics/bootstrap_pgtm_200step_signal.py",
+  "inputs": [
+    "data/diagnostics/pgtm_200step_core_metrics.csv"
+  ],
+  "outputs": [
+    "data/diagnostics/pgtm_200step_bootstrap_samples.csv",
+    "data/diagnostics/pgtm_200step_bootstrap_summary.json",
+    "to_human/pgtm_200step_bootstrap_report.md",
+    "to_human/figures/pgtm_200step_bootstrap.pdf",
+    "to_human/figures/pgtm_200step_bootstrap.svg",
+    "to_human/figures/pgtm_200step_bootstrap.png"
+  ],
+  "status": "completed"
+}

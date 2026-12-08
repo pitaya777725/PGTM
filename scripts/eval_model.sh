@@ -3,9 +3,28 @@ set -euo pipefail
 export CUDA_VISIBLE_DEVICES=${1:?Need GPU index}
 MODEL_PATH=${2:?Need model path}
 OUTPUT_NAME=${3:?Need output name}
-PROJECT_DIR="/home/gwj_sdc/zyh/z_guided"
-EVAL_DIR="/home/gwj_sdc/zyh/GFT/DFT/math_evaluation"
+PROJECT_DIR="${PROJECT_DIR:-/home/gwj_sdc/zyh/z_guided}"
+if [[ "${MODEL_PATH}" != /* ]]; then
+    MODEL_PATH="${PROJECT_DIR}/${MODEL_PATH}"
+fi
+MODEL_PATH="$(readlink -f "${MODEL_PATH}")"
+if [[ ! -f "${MODEL_PATH}/config.json" ]]; then
+    echo "Model checkpoint is missing config.json: ${MODEL_PATH}" >&2
+    exit 2
+fi
+EVAL_DIR="${EVAL_DIR:-/home/gwj_sdc/zyh/GFT/DFT/math_evaluation}"
 LOG_FILE="${PROJECT_DIR}/logs/eval_${OUTPUT_NAME}.log"
+CACHE_BASE="${PGTM_CACHE_BASE:-/data/oldhome/gwj_sdc/zyh/tmp/pgtm_runtime_cache}"
+mkdir -p "${CACHE_BASE}"/{tmp,xdg,hf,hf_datasets,transformers,torch,vllm,torchinductor,triton}
+export TMPDIR="${TMPDIR:-${CACHE_BASE}/tmp}"
+export XDG_CACHE_HOME="${XDG_CACHE_HOME:-${CACHE_BASE}/xdg}"
+export HF_HOME="${HF_HOME:-${CACHE_BASE}/hf}"
+export HF_DATASETS_CACHE="${HF_DATASETS_CACHE:-${CACHE_BASE}/hf_datasets}"
+export TRANSFORMERS_CACHE="${TRANSFORMERS_CACHE:-${CACHE_BASE}/transformers}"
+export TORCH_HOME="${TORCH_HOME:-${CACHE_BASE}/torch}"
+export VLLM_CACHE_ROOT="${VLLM_CACHE_ROOT:-${CACHE_BASE}/vllm}"
+export TORCHINDUCTOR_CACHE_DIR="${TORCHINDUCTOR_CACHE_DIR:-${CACHE_BASE}/torchinductor}"
+export TRITON_CACHE_DIR="${TRITON_CACHE_DIR:-${CACHE_BASE}/triton}"
 conda_path="/home/gwj_sdc/zyh/GFT/opt/conda/envs/DFT"
 source /home/gwj_sdc/zyh/ENTER/etc/profile.d/conda.sh
 conda activate "${conda_path}"

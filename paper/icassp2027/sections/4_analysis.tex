@@ -1,0 +1,47 @@
+\section{STAGE DEPENDENCE AND TOKEN ANALYSIS}
+\label{sec:analysis}
+
+The short-budget gain does not imply that a fixed selective objective is a
+universal replacement for dense OPSD. Table~\ref{tab:stages} separates the
+evidence by training horizon. The 200-step comparison is the principal matched
+claim. The 300-step grid is a single-seed configuration search. The 600-step
+comparison is matched, but its four-seed variance remains substantial. Finally,
+the 1030-step values are independent long-run checkpoints and serve only as a
+negative boundary: neither fixed PGTM nor the current schedule improves upon
+dense OPSD at that horizon.
+
+\begin{table}[t]
+\caption{Stage-dependent evidence. Matched comparisons use four seeds; the
+300-step grid and 1030-step boundary should not be read as matched rankings.}
+\label{tab:stages}
+\centering
+\scriptsize
+\begin{tabular}{llrr}
+\toprule
+Budget & Comparison & Dense & PGTM variant\\
+\midrule
+200 & matched weighted & 24.50 & \textbf{28.39}\\
+300 & best grid cell & -- & 29.53\\
+600 & matched decay & 23.80 & \textbf{26.30}\\
+1030 & independent boundary & \textbf{34.07} & 28.48\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{The gap is not a rationale extractor.} We classify each sample's
+top-weighted tokens into ordinary words, numbers, mathematical symbols,
+connectors, reasoning-like tokens, artifacts, and other tokens. For the
+original gap, only 5.8\% of top tokens are reasoning-like. Question-conditioned
+and reference-only variants increase this share to 14.1\% and 14.8\%,
+respectively, but still select many neutral tokens. Hence the gap is best
+understood as a noisy importance estimator, not as a faithful detector of
+reasoning spans.
+
+\textbf{Why not reverse signed gaps?} In the positive signed-gap bucket,
+ordinary words account for 72.8\% of selected tokens, whereas artifacts account
+for only 1.2\%. A signed reversal can therefore repel the student from tokens
+that remain semantically or algebraically useful. Consistent with this risk,
+the compute-aligned AntiSD-style control reaches 14.38\% macro accuracy and
+increases metric-empty outputs to 5,915, versus 27.65\% and 3,844 for weighted
+PGTM. The result does not disprove signed objectives in other settings; it
+limits their interpretation in this privileged math-reasoning setup.
